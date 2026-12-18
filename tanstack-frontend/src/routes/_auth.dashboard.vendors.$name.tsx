@@ -15,8 +15,6 @@ export const Route = createFileRoute("/_auth/dashboard/vendors/$name")({
   component: VendorDetailPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -181,7 +179,7 @@ function VendorDetailPage() {
         ]}
         actions={
           <>
-            <Link to={dynTo("/dashboard/vendors")} className="p-1.5 rounded-md hover:bg-muted transition-colors" aria-label="Back">
+            <Link to={("/dashboard/vendors")} className="p-1.5 rounded-md hover:bg-muted transition-colors" aria-label="Back">
               <ArrowLeft className="size-4" />
             </Link>
             <Button size="sm" onClick={() => navigate({ href: "/dashboard/schedule/new" })}>
@@ -274,8 +272,8 @@ function VendorDetailPage() {
                         {/* Product name + FG link */}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            {hasFG ? (
-                              <Link to={dynTo(`/dashboard/inventory/${p.fg_item_id}`)} className="font-semibold text-sm hover:underline text-primary">
+                            {p.fg_item_id !== null ? (
+                              <Link to="/dashboard/inventory/$id" params={{ id: String(p.fg_item_id) }} className="font-semibold text-sm hover:underline text-primary">
                                 {p.product_name}
                               </Link>
                             ) : (
@@ -368,7 +366,7 @@ function VendorDetailPage() {
                   {data.fg_items.map((fg) => (
                     <Link
                       key={fg.id}
-                      to={dynTo(`/dashboard/inventory/${fg.id}`)}
+                      to="/dashboard/inventory/$id" params={{ id: String(fg.id) }}
                       className="flex items-center gap-3 rounded-lg border p-3 hover:bg-muted/40 transition-colors"
                     >
                       <div className="flex-1 min-w-0">
@@ -435,7 +433,7 @@ function VendorDetailPage() {
                       </div>
                       <div className="flex justify-end pt-1 border-t">
                         <Button variant="ghost" size="sm" className="h-7 text-xs"
-                          onClick={() => navigate({ href: dynTo(`/dashboard/schedule/${s.id}/edit`) })}>Edit</Button>
+                          onClick={() => navigate({ href: (`/dashboard/schedule/${s.id}/edit`) })}>Edit</Button>
                       </div>
                     </div>
                   )
@@ -497,7 +495,7 @@ function VendorDetailPage() {
                               variant="ghost"
                               size="sm"
                               className="h-7 text-xs"
-                              onClick={() => navigate({ href: dynTo(`/dashboard/schedule/${s.id}/edit`) })}
+                              onClick={() => navigate({ href: (`/dashboard/schedule/${s.id}/edit`) })}
                             >
                               Edit
                             </Button>
@@ -553,7 +551,7 @@ function VendorDetailPage() {
                           </div>
                           <Button
                             size="sm" variant="outline" className="h-7 text-xs"
-                            onClick={() => navigate({ href: dynTo(`/dashboard/schedule/${s.id}/edit`) })}
+                            onClick={() => navigate({ href: (`/dashboard/schedule/${s.id}/edit`) })}
                           >
                             Open
                           </Button>

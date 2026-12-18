@@ -19,8 +19,6 @@ export const Route = createFileRoute("/_auth/dashboard/suppliers/")({
   component: SuppliersPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -300,7 +298,7 @@ function SuppliersPage() {
               <div
                 key={s.id}
                 className={`rounded-xl border bg-card p-4 flex items-start gap-4 cursor-pointer hover:bg-muted/40 hover:border-primary/30 transition-colors ${!s.is_active ? "opacity-60" : ""}`}
-                onClick={() => navigate({ href: dynTo(`/dashboard/suppliers/${s.id}`) })}
+                onClick={() => navigate({ href: (`/dashboard/suppliers/${s.id}`) })}
               >
                 {/* Avatar */}
                 <div

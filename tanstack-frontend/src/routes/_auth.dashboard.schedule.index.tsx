@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { notifyError } from "@/lib/toast"
 import { createFileRoute } from "@tanstack/react-router"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { z } from "zod"
@@ -27,8 +28,6 @@ export const Route = createFileRoute("/_auth/dashboard/schedule/")({
   component: SchedulePage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -160,7 +159,7 @@ function SchedulePage() {
       queryClient.invalidateQueries({ queryKey: ["/api/v1/schedules"] })
     },
     onError: (e: unknown) => {
-      alert(e instanceof Error ? e.message : "Delete failed")
+      notifyError(e instanceof Error ? e.message : "Delete failed")
     },
   })
 
@@ -171,7 +170,7 @@ function SchedulePage() {
       queryClient.invalidateQueries({ queryKey: ["/api/v1/schedules"] })
     },
     onError: (e: unknown) => {
-      alert(e instanceof Error ? e.message : "Mark delivered failed")
+      notifyError(e instanceof Error ? e.message : "Mark delivered failed")
     },
   })
 
@@ -316,7 +315,7 @@ function SchedulePage() {
                       <History className="size-3.5" />
                     </Button>
                     <Button variant="ghost" size="icon" className="size-8"
-                      onClick={() => navigate({ href: dynTo(`/dashboard/schedule/${s.id}/edit`) })} title="Edit">
+                      onClick={() => navigate({ href: (`/dashboard/schedule/${s.id}/edit`) })} title="Edit">
                       <Pencil className="size-3.5" />
                     </Button>
                     <Button variant="ghost" size="icon" className="size-8 text-destructive hover:text-destructive"
@@ -418,7 +417,7 @@ function SchedulePage() {
                             <>
                               <Button
                                 variant="ghost" size="icon" className="size-8"
-                                onClick={() => navigate({ href: dynTo(`/dashboard/schedule/${s.id}/edit`) })}
+                                onClick={() => navigate({ href: (`/dashboard/schedule/${s.id}/edit`) })}
                                 title="Edit"
                               >
                                 <Pencil className="size-3.5" />

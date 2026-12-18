@@ -57,9 +57,14 @@ export function useDebouncedSearch<T>(
 
   const reset = useCallback(() => {
     reqIdRef.current++;
+    if (timer.current) {
+      clearTimeout(timer.current);
+      timer.current = null;
+    }
     setQueryState("");
     setResults([]);
     setOpen(false);
+    setBusy(false);
   }, []);
 
   useEffect(() => {

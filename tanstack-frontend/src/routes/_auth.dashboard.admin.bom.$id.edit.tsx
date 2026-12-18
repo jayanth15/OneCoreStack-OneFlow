@@ -20,8 +20,6 @@ export const Route = createFileRoute("/_auth/dashboard/admin/bom/$id/edit")({
   component: EditBomPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 const FG_URL = "/api/v1/inventory?item_type=finished_good&page_size=500&include_inactive=false"
 const RM_URL = "/api/v1/inventory?item_type=raw_material&page_size=500&include_inactive=false"
@@ -124,7 +122,7 @@ function EditBomPage() {
     }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/v1/bom"] })
-      navigate({ href: dynTo("/dashboard/admin/bom") })
+      navigate({ href: ("/dashboard/admin/bom") })
     },
     onError: (e: unknown) => {
       setSaveError(e instanceof Error ? e.message : "Save failed")
@@ -148,7 +146,7 @@ function EditBomPage() {
       <PageHeader
         title="Edit BOM Line"
         breadcrumbs={[
-          { label: "BOM", href: dynTo("/dashboard/admin/bom") },
+          { label: "BOM", href: ("/dashboard/admin/bom") },
           { label: "Edit BOM Line" },
         ]}
       />
@@ -251,7 +249,7 @@ function EditBomPage() {
               <Button type="submit" disabled={saving} className="flex-1 sm:flex-none">
                 {saving ? "Saving…" : "Save Changes"}
               </Button>
-              <Button type="button" variant="outline" onClick={() => navigate({ href: dynTo("/dashboard/admin/bom") })} disabled={saving}>Cancel</Button>
+              <Button type="button" variant="outline" onClick={() => navigate({ href: ("/dashboard/admin/bom") })} disabled={saving}>Cancel</Button>
             </div>
           </form>
         )}

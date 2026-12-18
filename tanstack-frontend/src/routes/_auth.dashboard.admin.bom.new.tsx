@@ -36,8 +36,6 @@ export const Route = createFileRoute("/_auth/dashboard/admin/bom/new")({
   component: NewBomPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 const FG_URL = "/api/v1/inventory?item_type=finished_good&page_size=500&include_inactive=false"
 const RM_URL = "/api/v1/inventory?item_type=raw_material&page_size=500"
@@ -104,7 +102,7 @@ function NewBomPage() {
     onSuccess: () => {
       setCloneOpen(false)
       queryClient.invalidateQueries({ queryKey: ["/api/v1/bom"] })
-      navigate({ href: dynTo("/dashboard/admin/bom") })
+      navigate({ href: ("/dashboard/admin/bom") })
     },
     onError: (e: unknown) => {
       setError(e instanceof Error ? e.message : "Clone failed")
@@ -133,7 +131,7 @@ function NewBomPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/v1/bom"] })
-      navigate({ href: dynTo("/dashboard/admin/bom") })
+      navigate({ href: ("/dashboard/admin/bom") })
     },
     onError: (e: unknown) => {
       setError(e instanceof Error ? e.message : "Save failed")
@@ -176,7 +174,7 @@ function NewBomPage() {
         title="Add Bill of Materials"
         description="Select a finished good and define all the raw materials needed to produce one unit."
         breadcrumbs={[
-          { label: "BOM", href: dynTo("/dashboard/admin/bom") },
+          { label: "BOM", href: ("/dashboard/admin/bom") },
           { label: "Add BOM" },
         ]}
       />
@@ -359,7 +357,7 @@ function NewBomPage() {
             <Button type="submit" disabled={saving} className="flex-1 sm:flex-none">
               {saving ? "Creating…" : `Create BOM (${rows.filter((r) => r.raw_material_id).length} line${rows.filter((r) => r.raw_material_id).length !== 1 ? "s" : ""})`}
             </Button>
-            <Button type="button" variant="outline" onClick={() => navigate({ href: dynTo("/dashboard/admin/bom") })} disabled={saving}>
+            <Button type="button" variant="outline" onClick={() => navigate({ href: ("/dashboard/admin/bom") })} disabled={saving}>
               Cancel
             </Button>
           </div>

@@ -101,6 +101,7 @@ def cleanup_old_backups(retention_days: int = 90) -> None:
                         int(year_dir.name),
                         int(month_dir.name),
                         int(day_dir.name),
+                        tzinfo=cutoff.tzinfo,
                     )
                 except ValueError:
                     continue  # skip folders with unexpected names

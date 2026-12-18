@@ -48,6 +48,8 @@ class Dispatch(SQLModel, table=True):
     dispatch_date: Optional[str] = None                       # ISO "YYYY-MM-DD"
     vehicle_number: Optional[str] = None
     driver_name: Optional[str] = None
+    bill_no: Optional[str] = None
+    transport: Optional[str] = None
 
     notes: Optional[str] = None
     status: str = Field(default="pending")                    # pending | ready | dispatched | delivered | cancelled | deleted

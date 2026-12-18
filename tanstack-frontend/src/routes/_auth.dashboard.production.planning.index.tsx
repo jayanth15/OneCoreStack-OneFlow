@@ -27,8 +27,6 @@ export const Route = createFileRoute("/_auth/dashboard/production/planning/")({
   component: PlanningPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -177,7 +175,7 @@ function PlanningPage() {
         ]}
         actions={
           <>
-            <Link to={dynTo("/dashboard/production")}
+            <Link to={("/dashboard/production")}
               className="p-1.5 rounded-md hover:bg-muted transition-colors" aria-label="Back">
               <ArrowLeft className="size-4" />
             </Link>
@@ -280,7 +278,7 @@ function PlanningPage() {
               {admin && (
                 <div className="flex justify-end gap-1 pt-1 border-t">
                   <Button variant="ghost" size="icon" className="size-8"
-                    onClick={() => navigate({ href: dynTo(`/dashboard/production/planning/${plan.id}/edit`) })} title="Edit">
+                    onClick={() => navigate({ href: (`/dashboard/production/planning/${plan.id}/edit`) })} title="Edit">
                     <Pencil className="size-3.5" />
                   </Button>
                   <Button variant="ghost" size="icon" className="size-8 text-destructive hover:text-destructive"
@@ -394,7 +392,7 @@ function PlanningPage() {
                       {admin && (
                         <div className="inline-flex gap-1">
                           <Button variant="ghost" size="icon" className="size-8"
-                            onClick={() => navigate({ href: dynTo(`/dashboard/production/planning/${plan.id}/edit`) })}
+                            onClick={() => navigate({ href: (`/dashboard/production/planning/${plan.id}/edit`) })}
                             title="Edit">
                             <Pencil className="size-3.5" />
                           </Button>

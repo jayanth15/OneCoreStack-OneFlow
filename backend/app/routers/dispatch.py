@@ -12,11 +12,13 @@ from app.core.timezone import now
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
 from sqlmodel import Session, func, or_, select
 
 from app.core.database import get_session
 from app.dependencies.auth import get_current_user, require_dispatch_access
 from app.models.dispatch import Dispatch
+from app.models.transport_option import TransportOption
 from app.models.dispatch_history import DispatchHistory
 from app.models.dispatch_item import DispatchItem
 from app.models.receipt import Receipt
@@ -32,8 +34,21 @@ from app.models.user import User
 from app.routers.notifications import create_notification
 from app.routers.requests_helpers import log_history
 from app.services.request_inventory import StockDeduction, deduct_request_stock
+from app.services.transport_options import (
+    create_transport_option,
+    ensure_default_transport_options,
+)
 
 router = APIRouter(prefix="/api/v1/dispatch", tags=["dispatch"])
+
+
+class TransportOptionCreate(BaseModel):
+    name: str
+
+
+class TransportOptionOut(BaseModel):
+    id: int
+    name: str
 
 
 # ── Number generation ─────────────────────────────────────────────────────────
@@ -72,6 +87,8 @@ def list_dispatches(
             # Logistics fields
             Dispatch.vehicle_number.ilike(s),  # type: ignore[union-attr]
             Dispatch.driver_name.ilike(s),  # type: ignore[union-attr]
+            Dispatch.bill_no.ilike(s),  # type: ignore[union-attr]
+            Dispatch.transport.ilike(s),  # type: ignore[union-attr]
             # Users — who created / who deducted stock
             Dispatch.created_by.ilike(s),  # type: ignore[union-attr]
             Dispatch.inventory_deducted_by_username.ilike(s),  # type: ignore[union-attr]
@@ -163,6 +180,8 @@ def create_dispatch(
         dispatch_date=(body.get("dispatch_date") or "").strip() or None,
         vehicle_number=(body.get("vehicle_number") or "").strip() or None,
         driver_name=(body.get("driver_name") or "").strip() or None,
+        bill_no=(body.get("bill_no") or "").strip() or None,
+        transport=(body.get("transport") or "").strip() or None,
         notes=(body.get("notes") or "").strip() or None,
         status="pending",
         created_by=current_user.username,
@@ -242,6 +261,38 @@ def list_available_requests(
     ]
 
 
+@router.get("/transport-options", response_model=list[TransportOptionOut])
+def list_transport_options(
+    session: Annotated[Session, Depends(get_session)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> list[TransportOptionOut]:
+    """List active transport/courier options (seeded with defaults)."""
+    _require_dispatch_access(current_user)
+    ensure_default_transport_options(session)
+    rows = session.exec(
+        select(TransportOption).where(TransportOption.is_active == True).order_by(func.lower(TransportOption.name))  # noqa: E712
+    ).all()
+    return [TransportOptionOut(id=row.id, name=row.name) for row in rows]
+
+
+@router.post("/transport-options", response_model=TransportOptionOut, status_code=status.HTTP_201_CREATED)
+def add_transport_option(
+    body: TransportOptionCreate,
+    session: Annotated[Session, Depends(get_session)],
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> TransportOptionOut:
+    """Add a transport/courier name manually for future dispatch pickers."""
+    _require_dispatch_access(current_user)
+    name = (body.name or "").strip()
+    if not name:
+        raise HTTPException(status_code=422, detail="Transport name is required")
+    if len(name) > 120:
+        raise HTTPException(status_code=422, detail="Transport name is too long")
+    ensure_default_transport_options(session)
+    option, _created = create_transport_option(session, name, current_user.username)
+    return TransportOptionOut(id=option.id, name=option.name)
+
+
 @router.get("/{dispatch_id}")
 def get_dispatch(
     dispatch_id: int,
@@ -280,6 +331,12 @@ def update_dispatch(
     if isinstance(target_status, str):
         target_status = target_status.strip() or old_status
     ensure_transition("dispatch", old_status, target_status, DISPATCH_TRANSITIONS)
+    if (
+        target_status == "cancelled"
+        and old_status != "cancelled"
+        and current_user.role not in ("admin", "super_admin")
+    ):
+        raise HTTPException(status_code=403, detail="Only admins can cancel dispatches")
 
     linked_request = _linked_request(
         session, target_request_id,
@@ -352,7 +409,8 @@ def update_dispatch(
     # (see below) so manual header edits are not silently discarded.
     for field in ("party_type", "vendor_id", "vendor_name", "supplier_id", "supplier_name",
                   "schedule_id", "schedule_number",
-                  "dispatch_date", "vehicle_number", "driver_name", "notes"):
+                  "dispatch_date", "vehicle_number", "driver_name", "bill_no", "transport",
+                  "notes"):
         if field in body:
             val = body[field]
             if isinstance(val, str):
@@ -825,6 +883,8 @@ def _to_dict(d: Dispatch, items: list[DispatchItem] | None = None, session: Sess
         "dispatch_date": d.dispatch_date,
         "vehicle_number": d.vehicle_number,
         "driver_name": d.driver_name,
+        "bill_no": d.bill_no,
+        "transport": d.transport,
         "notes": d.notes,
         "status": d.status,
         "created_by": d.created_by,

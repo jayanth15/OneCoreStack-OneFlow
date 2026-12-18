@@ -1,4 +1,10 @@
-"""Small in-process sliding-window limiter for sensitive auth endpoints."""
+"""Small in-process sliding-window limiter for sensitive auth endpoints.
+
+IMPORTANT: state lives in this Python process only. It is sufficient for the
+single-process/single-replica deployment OneFlow targets, but with multiple
+uvicorn workers or replicas each process keeps its own counters. Use a shared
+store (e.g. Redis) before scaling horizontally.
+"""
 from collections import defaultdict, deque
 from threading import Lock
 from time import monotonic

@@ -13,8 +13,6 @@ export const Route = createFileRoute("/_auth/dashboard/production/planning/new")
   component: NewPlanPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -218,7 +216,7 @@ function NewPlanPage() {
           { label: "New Plan" },
         ]}
         actions={
-          <Link to={dynTo("/dashboard/production/planning")} className="p-1.5 rounded-md hover:bg-muted transition-colors" aria-label="Back">
+          <Link to={("/dashboard/production/planning")} className="p-1.5 rounded-md hover:bg-muted transition-colors" aria-label="Back">
             <ArrowLeft className="size-4" />
           </Link>
         }
@@ -456,7 +454,8 @@ function NewPlanPage() {
                   <p className="text-xs text-muted-foreground">
                     An admin can add raw material requirements under{" "}
                     <Link
-                      to={dynTo(`/dashboard/admin/bom/new?product=${encodeURIComponent(selectedSched.description)}`)}
+                      to="/dashboard/admin/bom/new"
+                        search={{ product: selectedSched.description }}
                       className="underline hover:text-foreground font-medium"
                     >
                       Admin → Bill of Materials

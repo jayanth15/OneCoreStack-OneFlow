@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { notifyError } from "@/lib/toast"
 import { createFileRoute } from "@tanstack/react-router"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { apiFetchJson } from "@/lib/api"
@@ -132,7 +133,7 @@ function ReceiptsPage() {
     },
     onError: (e: unknown) => {
       console.error("Receipt accept failed:", e)
-      alert(`Accept failed: ${errorMessage(e)}`)
+      notifyError(`Accept failed: ${errorMessage(e)}`)
     },
   })
 

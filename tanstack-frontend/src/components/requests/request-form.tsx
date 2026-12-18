@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { notifyError } from "@/lib/toast"
 import type { FormEvent } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -242,12 +243,12 @@ export function RequestForm({
       .filter((i) => i.item_name)
     if (filledItems.length === 0) {
       if (items.length > 0) {
-        alert("No items to submit — each item needs a name.")
+        notifyError("No items to submit — each item needs a name.")
       }
       return
     }
     if (!isPurchaseRequest && filledItems.some((i) => !i.department)) {
-      alert("Select a destination department for each item.")
+      notifyError("Select a destination department for each item.")
       return
     }
     const requestItems = isPurchaseRequest

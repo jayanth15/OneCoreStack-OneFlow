@@ -49,6 +49,54 @@ def test_reducing_spare_item_updates_parent_and_variant_inventory(client, sessio
     assert round(sum(variant.qty for variant in variants), 4) == 7
 
 
+def test_spare_search_returns_updated_quantity_after_adjustment(client, session, admin_token):
+    category = SpareCategory(name="Search Spares")
+    session.add(category)
+    session.commit()
+    session.refresh(category)
+    subcategory = SpareSubCategory(category_id=category.id, name="Filters")
+    session.add(subcategory)
+    session.commit()
+    session.refresh(subcategory)
+    item = SpareItem(
+        category_id=category.id,
+        sub_category_id=subcategory.id,
+        name="Search Filter",
+        part_number="SF-1",
+        recorded_qty=4,
+    )
+    session.add(item)
+    session.commit()
+    session.refresh(item)
+    variant = SpareItemVariant(spare_item_id=item.id, variant_color="Crimson", qty=4)
+    session.add(variant)
+    session.commit()
+    session.refresh(variant)
+
+    before = client.get(
+        f"/api/v1/spares/sub-categories/{subcategory.id}/items?search=Crimson",
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert before.status_code == 200
+    assert before.json()["items"][0]["recorded_qty"] == 4
+
+    adjusted = client.post(
+        f"/api/v1/spares/variants/{variant.id}/adjust",
+        json={"adjustment_type": "add", "quantity": 6, "note": "Search add"},
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert adjusted.status_code == 200, adjusted.json()
+
+    after = client.get(
+        f"/api/v1/spares/sub-categories/{subcategory.id}/items?search=Crimson",
+        headers={"Authorization": f"Bearer {admin_token}"},
+    )
+    assert after.status_code == 200
+    assert after.json()["items"][0]["recorded_qty"] == 10
+    session.refresh(item)
+    assert item.recorded_qty == 10
+
+
 def test_negative_spare_reduction_is_rejected(client, session, admin_token):
     category = SpareCategory(name="General Spares")
     session.add(category)

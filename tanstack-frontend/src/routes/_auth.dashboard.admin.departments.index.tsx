@@ -17,8 +17,6 @@ export const Route = createFileRoute("/_auth/dashboard/admin/departments/")({
   component: DepartmentsPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 interface Department {
   id: number
@@ -158,7 +156,7 @@ function DepartmentsPage() {
                   </span>
                   <div className="inline-flex gap-1">
                     <Button variant="ghost" size="icon" className="size-8"
-                      onClick={() => navigate({ href: dynTo(`/dashboard/admin/departments/${dept.id}/edit`) })} title="Edit">
+                      onClick={() => navigate({ href: (`/dashboard/admin/departments/${dept.id}/edit`) })} title="Edit">
                       <Pencil className="size-3.5" />
                     </Button>
                     <Button variant="ghost" size="icon" className="size-8 text-destructive hover:text-destructive"
@@ -236,7 +234,7 @@ function DepartmentsPage() {
                           variant="ghost"
                           size="icon"
                           className="size-8"
-                          onClick={() => navigate({ href: dynTo(`/dashboard/admin/departments/${dept.id}/edit`) })}
+                          onClick={() => navigate({ href: (`/dashboard/admin/departments/${dept.id}/edit`) })}
                           title="Edit"
                         >
                           <Pencil className="size-3.5" />

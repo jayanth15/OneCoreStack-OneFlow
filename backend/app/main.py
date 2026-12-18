@@ -118,13 +118,8 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
     _migrate_database_on_startup()
     _auto_seed_if_empty()
-    # Idempotent data-level repair so inventory totals (dashboard/category/sub)
-    # match reality even on databases that predate the zero-on-delete behavior.
-    from app.core.inventory_repair import repair_inventory_values
-    try:
-        repair_inventory_values()
-    except Exception:  # noqa: BLE001
-        logger.exception("Inventory repair failed — continuing startup")
+    # Inventory value repair runs once per database via Alembic migration 0021
+    # (it used to be an idempotent startup scan on every boot).
     start_scheduler()
     yield
 
@@ -191,8 +186,10 @@ app.include_router(settings_router.public_router)
 app.include_router(settings_router.router)
 app.include_router(attachments_router.router)
 app.include_router(weeders_router.router)
-app.include_router(purchase_requests_router.router)
-app.include_router(marketing_requests_router.router)
+if settings.legacy_request_shims_enabled:
+    # Deprecated compatibility shims around the unified requests router.
+    app.include_router(purchase_requests_router.router)
+    app.include_router(marketing_requests_router.router)
 app.include_router(requests_router)
 app.include_router(notifications_router.router)
 app.include_router(grn_router.router)

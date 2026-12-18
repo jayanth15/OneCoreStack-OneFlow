@@ -12,7 +12,8 @@ timestamp: 2026-06-27
 
 | Model | Table | Purpose |
 |---|---|---|
-| `Dispatch` | `dispatch` | Dispatch records to vendors/suppliers (vehicle, driver, product, quantity) |
+| `Dispatch` | `dispatch` | Dispatch records to vendors/suppliers (party, vehicle, driver, product, quantity, `bill_no`, `transport`, status) |
+| `TransportOption` | `transport_option` | Configurable transport/courier names for the dispatch form (seeded defaults + manual additions) |
 | `DispatchItem` | `dispatch_item` | Line items in a dispatch |
 | `DispatchHistory` | `dispatch_history` | Audit trail for dispatch changes |
 | `GatePass` | `gate_pass` | Gate passes for material in/out (party, material, quantity, purpose) |
@@ -33,6 +34,9 @@ Receipts are created automatically when a [Request](/requests/request-system.md)
 ## Access Control
 
 Module-level feature flags: `dispatch_access`, `gate_pass_access` on the User model. See [Auth System](/auth/auth-system.md).
+
+- **Dispatch cancel/delete** is admin-only: the backend rejects `status="cancelled"` transitions and `DELETE /api/v1/dispatch/{id}` for non-admins with `403`; the UI hides the cancelled status option and delete button for non-admins.
+- **Transport options**: `GET /api/v1/dispatch/transport-options` (ensure defaults, list active) and `POST /api/v1/dispatch/transport-options` (`{name}` → create/reuse case-insensitively) require dispatch access. Dispatch create/update accept `bill_no` and `transport` (free-text snapshot).
 
 ## Related Systems
 

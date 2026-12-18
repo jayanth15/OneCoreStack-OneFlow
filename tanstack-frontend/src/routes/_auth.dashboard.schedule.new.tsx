@@ -42,8 +42,6 @@ const BLANK = {
   is_active: true,
 }
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 export const Route = createFileRoute("/_auth/dashboard/schedule/new")({
   component: NewSchedulePage,
@@ -146,7 +144,7 @@ function NewSchedulePage() {
           { label: "New Schedule" },
         ]}
         actions={
-          <Link to={dynTo("/dashboard/schedule")} className="p-1.5 rounded-md hover:bg-muted transition-colors" aria-label="Back">
+          <Link to={("/dashboard/schedule")} className="p-1.5 rounded-md hover:bg-muted transition-colors" aria-label="Back">
             <ArrowLeft className="size-4" />
           </Link>
         }
@@ -161,7 +159,7 @@ function NewSchedulePage() {
             {customers.length === 0 ? (
               <div className="rounded-md border border-warning/20 bg-warning/15 px-3 py-2 text-sm text-amber-800 flex items-center gap-2">
                 No vendors yet —
-                <Link to={dynTo("/dashboard/vendors")} className="underline font-medium inline-flex items-center gap-1">
+                <Link to={("/dashboard/vendors")} className="underline font-medium inline-flex items-center gap-1">
                   Add a vendor first <ExternalLink className="size-3" />
                 </Link>
               </div>
@@ -186,14 +184,14 @@ function NewSchedulePage() {
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <Label htmlFor="description">Product (Finished Good) <span className="text-destructive">*</span></Label>
-              <Link to={dynTo("/dashboard/inventory/new")} className="text-xs text-muted-foreground underline inline-flex items-center gap-1 hover:text-foreground">
+              <Link to={("/dashboard/inventory/new")} className="text-xs text-muted-foreground underline inline-flex items-center gap-1 hover:text-foreground">
                 + Create FG <ExternalLink className="size-3" />
               </Link>
             </div>
             {fgItems.length === 0 ? (
               <div className="rounded-md border border-warning/20 bg-warning/15 px-3 py-2 text-sm text-amber-800 flex items-center gap-2">
                 No finished goods yet —
-                <Link to={dynTo("/dashboard/inventory/new")} className="underline font-medium inline-flex items-center gap-1">
+                <Link to={("/dashboard/inventory/new")} className="underline font-medium inline-flex items-center gap-1">
                   Create a Finished Good first <ExternalLink className="size-3" />
                 </Link>
               </div>

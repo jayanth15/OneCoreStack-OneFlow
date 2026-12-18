@@ -23,8 +23,6 @@ import logging
 
 from sqlalchemy import text
 
-from app.core.database import engine
-
 logger = logging.getLogger(__name__)
 
 EPSILON = 1e-6
@@ -250,27 +248,43 @@ def _repair_spares(conn) -> tuple[int, int, int]:
     return cleared, synced, zeroed
 
 
-def repair_inventory_values() -> None:
-    """Idempotent startup repair; logs what it changed."""
-    main = simple = weeder_orphans = 0
-    spares = (0, 0, 0)
-    with engine.connect() as conn:
-        # Alembic startup runs migrations first; guard here regardless.
-        try:
-            with conn.begin():
-                main = _repair_main_inventory(conn)
-                simple = _repair_simple_domains(conn)
-                weeder_orphans = _repair_weeder_orphans(conn)
-                spares = _repair_spares(conn)
-        except Exception:  # noqa: BLE001
-            logger.exception("Inventory repair failed — continuing startup")
-            return
-    if main or simple or weeder_orphans or any(spares):
+def repair_inventory_on_connection(conn) -> dict[str, int]:
+    """Run the idempotent repair on an existing SQLAlchemy connection.
+
+    Used by Alembic migration 0021 so the scan happens once per database
+    upgrade instead of on every application boot.
+    """
+    main = _repair_main_inventory(conn)
+    simple = _repair_simple_domains(conn)
+    weeder_orphans = _repair_weeder_orphans(conn)
+    cleared, synced, zeroed = _repair_spares(conn)
+    counts = {
+        "main": main,
+        "simple": simple,
+        "weeder_orphans": weeder_orphans,
+        "spares_cleared": cleared,
+        "spares_synced": synced,
+        "spares_zeroed": zeroed,
+    }
+    if any(counts.values()):
         logger.info(
             "Inventory repair: main=%d simple=%d weeder_orphans=%d "
             "spares(cleared=%d, synced=%d, zeroed=%d)",
-            main, simple, weeder_orphans,
-            spares[0], spares[1], spares[2],
+            main, simple, weeder_orphans, cleared, synced, zeroed,
         )
     else:
         logger.info("Inventory repair: nothing to fix")
+    return counts
+
+
+def repair_inventory_values() -> None:
+    """Run the repair against the configured application engine (CLI/manual use)."""
+    from app.core.database import engine
+
+    with engine.connect() as conn:
+        try:
+            with conn.begin():
+                repair_inventory_on_connection(conn)
+        except Exception:  # noqa: BLE001
+            logger.exception("Inventory repair failed")
+            return

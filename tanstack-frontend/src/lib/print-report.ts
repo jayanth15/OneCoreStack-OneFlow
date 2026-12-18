@@ -1,4 +1,5 @@
 import { apiFetchJson } from "./api";
+import { notifyError } from "./toast"
 
 export type PrintMode = "cycle-count" | "audit-snapshot" | "audit-history";
 
@@ -111,7 +112,7 @@ export async function fetchAllPages<T>(
 export function openPrintWindow(options: PrintOptions): void {
   const win = window.open("", "_blank", "width=900,height=700");
   if (!win) {
-    alert("Please allow popups for printing");
+    notifyError("Please allow popups for printing");
     return;
   }
   void renderPrintWindow(win, options);

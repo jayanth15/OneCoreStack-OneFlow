@@ -17,8 +17,6 @@ export const Route = createFileRoute("/_auth/dashboard/admin/users/")({
   component: UsersPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -161,7 +159,7 @@ function UsersPage() {
                 </div>
                 <div className="flex justify-end gap-1 pt-1 border-t">
                   <Button variant="ghost" size="icon" className="size-8"
-                    onClick={() => navigate({ href: dynTo(`/dashboard/admin/users/${user.id}/edit`) })} title="Edit">
+                    onClick={() => navigate({ href: (`/dashboard/admin/users/${user.id}/edit`) })} title="Edit">
                     <Pencil className="size-3.5" />
                   </Button>
                   <Button variant="ghost" size="icon" className="size-8 text-destructive hover:text-destructive"
@@ -236,7 +234,7 @@ function UsersPage() {
                           variant="ghost"
                           size="icon"
                           className="size-8"
-                          onClick={() => navigate({ href: dynTo(`/dashboard/admin/users/${user.id}/edit`) })}
+                          onClick={() => navigate({ href: (`/dashboard/admin/users/${user.id}/edit`) })}
                           title="Edit"
                         >
                           <Pencil className="size-3.5" />

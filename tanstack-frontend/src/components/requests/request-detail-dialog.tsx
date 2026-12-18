@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { notifyError } from "@/lib/toast"
 import { useNavigate } from "@tanstack/react-router"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { requestsApi    } from "@/lib/requests"
@@ -213,7 +214,7 @@ export function RequestDetailDialog({ requestId, open, onOpenChange, currentUser
       await reviewMutation.mutateAsync({ decision })
     } catch (e: unknown) {
       console.error("Review failed:", e)
-      alert(`Review failed: ${errorMessage(e)}`)
+      notifyError(`Review failed: ${errorMessage(e)}`)
     }
   }
 
@@ -237,11 +238,11 @@ export function RequestDetailDialog({ requestId, open, onOpenChange, currentUser
         quantity: approvalQuantities[item.id as number] ?? item.quantity,
       }))
     if (itemQuantities.some((item) => !Number.isFinite(item.quantity) || item.quantity <= 0)) {
-      alert("Every approved quantity must be greater than zero.")
+      notifyError("Every approved quantity must be greater than zero.")
       return
     }
     if (data.dispatch && (!Number.isFinite(approvalDispatchQuantity) || approvalDispatchQuantity <= 0)) {
-      alert("The approved dispatch quantity must be greater than zero.")
+      notifyError("The approved dispatch quantity must be greater than zero.")
       return
     }
     setApprovalBusy(true)
@@ -256,7 +257,7 @@ export function RequestDetailDialog({ requestId, open, onOpenChange, currentUser
       setApprovalOpen(false)
     } catch (e: unknown) {
       console.error("Approval failed:", e)
-      alert(`Approval failed: ${errorMessage(e)}`)
+      notifyError(`Approval failed: ${errorMessage(e)}`)
     } finally {
       setApprovalBusy(false)
     }
@@ -270,7 +271,7 @@ export function RequestDetailDialog({ requestId, open, onOpenChange, currentUser
       onOpenChange(false)
     } catch (e: unknown) {
       console.error("Item acceptance failed:", e)
-      alert(`Item acceptance failed: ${errorMessage(e)}`)
+      notifyError(`Item acceptance failed: ${errorMessage(e)}`)
     } finally {
       setAcceptingItemId(null)
     }
@@ -286,7 +287,7 @@ export function RequestDetailDialog({ requestId, open, onOpenChange, currentUser
       onOpenChange(false)
     } catch (e: unknown) {
       console.error("Request acceptance failed:", e)
-      alert(`Accept failed: ${errorMessage(e)}`)
+      notifyError(`Accept failed: ${errorMessage(e)}`)
     } finally {
       setAcceptingDepartment(null)
     }
@@ -307,7 +308,7 @@ export function RequestDetailDialog({ requestId, open, onOpenChange, currentUser
       })
     } catch (e: unknown) {
       console.error("Deliver failed:", e)
-      alert(`Deliver failed: ${errorMessage(e)}`)
+      notifyError(`Deliver failed: ${errorMessage(e)}`)
     }
   }
 
@@ -354,7 +355,7 @@ export function RequestDetailDialog({ requestId, open, onOpenChange, currentUser
       onOpenChange(false)
     } catch (e: unknown) {
       console.error("Delete failed:", e)
-      alert(`Delete failed: ${errorMessage(e)}`)
+      notifyError(`Delete failed: ${errorMessage(e)}`)
     }
   }
 

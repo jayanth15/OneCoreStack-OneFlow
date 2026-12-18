@@ -16,5 +16,5 @@ OneFlow is a single-tenant ERP system for small-to-medium manufacturing business
 - [Request System](/requests/request-system.md) — Unified request lifecycle (internal transfer, vendor purchase, customer dispatch)
 - [Logistics System](/logistics/logistics-system.md) — Dispatch, gate passes, receipts
 - [API Endpoints](/endpoints/api-endpoints.md) — All backend REST API endpoints
-- [Frontend Architecture](/frontend/frontend-architecture.md) — Next.js frontend pages, components, layout
+- [Frontend Architecture](/frontend/frontend-architecture.md) — TanStack Start frontend (routes, components, query layer, PWA)
 - [Deployment](/operations/deployment.md) — Setup, startup scripts, environment configuration

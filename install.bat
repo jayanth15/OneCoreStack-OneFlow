@@ -18,7 +18,7 @@ REM ── Resolve absolute root path (no trailing backslash) ──────
 set "ROOT=%~dp0"
 set "ROOT=%ROOT:~0,-1%"
 set "BACKEND=%ROOT%\backend"
-set "FRONTEND=%ROOT%\frontend"
+set "FRONTEND=%ROOT%\tanstack-frontend"
 set "TOOLS=%ROOT%\tools"
 set "LOGS=%ROOT%\logs"
 
@@ -38,7 +38,7 @@ REM ── Check Node.js ──────────────────�
 where node >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] Node.js is not installed or not on PATH.
-    echo         Download Node.js 18 LTS from https://nodejs.org/
+    echo         Download Node.js 22 LTS from https://nodejs.org/
     pause
     exit /b 1
 )
@@ -92,20 +92,18 @@ REM ── Frontend: install npm packages ────────────�
 echo.
 echo [3/5] Installing frontend dependencies...
 cd /d "%FRONTEND%"
-call npm install
+call npm ci
 if errorlevel 1 (
-    echo [ERROR] npm install failed.
+    echo [ERROR] npm ci failed.
     pause
     exit /b 1
 )
 echo [OK] Frontend dependencies installed.
 
-REM ── Detect local IP and write to frontend env ─────────────────
+REM ── Frontend backend URL ─────────────────────────────────────
 echo.
-echo [4/5] Detecting local IP address...
-cd /d "%FRONTEND%"
-node scripts\detect-backend.js
-echo [OK] Backend URL written to .env.local
+echo [4/5] Frontend proxies /api to http://127.0.0.1:8000 via BACKEND_URL...
+echo [OK] No build-time env file required.
 
 REM ── Build the frontend ────────────────────────────────────────
 echo.

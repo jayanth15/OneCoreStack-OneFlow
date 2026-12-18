@@ -49,7 +49,7 @@ pending → approved → in_progress → awaiting_signoff → received
 
 ## Legacy Shim Layer
 
-Both `purchase_requests.py` and `marketing_requests.py` API routers provide backward-compatible endpoints that internally delegate to the unified Request system. See [API Endpoints](/endpoints/api-endpoints.md).
+Both `purchase_requests.py` and `marketing_requests.py` API routers provide backward-compatible endpoints that internally delegate to the unified Request system. They are **deprecated** and can be disabled with `LEGACY_REQUEST_SHIMS_ENABLED=false` (default `true`) once all clients use `/api/v1/requests`; the routers are scheduled for removal in a future release. See [API Endpoints](/endpoints/api-endpoints.md).
 
 ## Related Systems
 

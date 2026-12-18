@@ -454,10 +454,16 @@ function SparesPage() {
   }
 
   async function refreshCatCounts() {
-    // Reload all currently visible categories in one call (preserve expand state)
+    // Reload currently visible categories without dropping an active search.
     try {
-      const visible = Math.max(categories.length, CATS_PAGE_SIZE)
-      const data = await apiFetchJson<CatsPage>(`/api/v1/spares/categories?include_inactive=${showInactive}&page=1&page_size=${visible}`)
+      const p = new URLSearchParams({ include_inactive: String(showInactive), page: "1" })
+      if (search) {
+        p.set("search", search)
+        p.set("page_size", "100")
+      } else {
+        p.set("page_size", String(Math.max(categories.length, CATS_PAGE_SIZE)))
+      }
+      const data = await apiFetchJson<CatsPage>(`/api/v1/spares/categories?${p}`)
       setCategories(data.items)
       setCatMeta({ total: data.total, page: data.page, pages: data.pages })
     } catch { /**/ }
@@ -494,15 +500,26 @@ function SparesPage() {
     }
     setExpandedSubs(prev => new Set(prev).add(subId))
     if (!itemsMap.has(subId)) {
-      await loadItemsPage(subId, 1)
+      await loadItemsPage(subId, 1, false, search || undefined)
     }
   }
 
   async function refreshItems(subId: number) {
-    await loadItemsPage(subId, 1, false)
+    // Preserve the current search filter so search results stay visible after
+    // stock adjustments / variant edits.
+    await loadItemsPage(subId, 1, false, search || undefined)
     // Also refresh sub counts
     const sub = [...subsMap.values()].flat().find(s => s.id === subId)
     if (sub) refreshSubs(sub.category_id)
+  }
+
+  function updateSearchVariants(itemId: number, rows: SpareVariant[]) {
+    setSearchVariantsMap(prev => {
+      if (!prev.has(itemId)) return prev
+      const next = new Map(prev)
+      next.set(itemId, rows)
+      return next
+    })
   }
 
   // ── Category CRUD ───────────────────────────────────────────────────────────
@@ -699,17 +716,21 @@ function SparesPage() {
           method:"POST", body:JSON.stringify({ adjustment_type:adjustType, quantity:qty, note:adjustNote||null }),
         })
       }
+      const needsVariants = popupOpenForThis || Boolean(search && searchVariantsMap.has(itemId))
       const [freshItem, freshVariants] = await Promise.all([
         apiFetchJson<SpareItem>(`/api/v1/spares/items/${itemId}`),
-        popupOpenForThis
+        needsVariants
           ? apiFetchJson<SpareVariant[]>(`/api/v1/spares/items/${itemId}/variants`)
           : Promise.resolve(null as SpareVariant[] | null),
       ])
-      if (subId) await refreshItems(subId)
-      if (popupOpenForThis && freshVariants) {
-        setVariantsRows(freshVariants)
-        setVariantsDialogItem(freshItem)
+      if (needsVariants && freshVariants) {
+        updateSearchVariants(itemId, freshVariants)
+        if (popupOpenForThis) {
+          setVariantsRows(freshVariants)
+          setVariantsDialogItem(freshItem)
+        }
       }
+      if (subId) await refreshItems(subId)
       setAdjustItem(null)
       window.dispatchEvent(new Event("inventory-updated"))
       queryClient.invalidateQueries({ queryKey: ["/api/v1/spares"] })
@@ -735,7 +756,9 @@ function SparesPage() {
       ])
       setVariantsRows(freshRows)
       setVariantsDialogItem(freshItem)
+      updateSearchVariants(parentId, freshRows)
       if (subId) await refreshItems(subId)
+      window.dispatchEvent(new Event("inventory-updated"))
       setAdjustVariant(null)
       setAdjustVQty(""); setAdjustVNote("")
     } catch(e: unknown) { setAdjustVError(e instanceof Error ? e.message : "Failed") }
@@ -815,6 +838,7 @@ function SparesPage() {
       ])
       setVariantsRows(rows)
       setVariantsDialogItem(freshItem)
+      updateSearchVariants(item.id, rows)
     } catch { /**/ }
     finally { setVariantsLoading(false) }
   }
@@ -843,8 +867,10 @@ function SparesPage() {
       ])
       setVariantsRows(rows)
       setVariantsDialogItem(freshItem)
+      updateSearchVariants(variantsDialogItem.id, rows)
       setAddVariantDialog(false)
       resetVariantForm()
+      window.dispatchEvent(new Event("inventory-updated"))
       if (variantsDialogItem.sub_category_id) {
         await refreshItems(variantsDialogItem.sub_category_id)
       }
@@ -857,9 +883,13 @@ function SparesPage() {
     const { id: itemId, sub_category_id: subId } = variantsDialogItem
     try {
       await apiFetchJson(`/api/v1/spares/variants/${varId}`, { method:"DELETE" })
-      setVariantsRows(prev => prev.filter(v => v.id !== varId))
-      const freshItem = await apiFetchJson<SpareItem>(`/api/v1/spares/items/${itemId}`).catch(() => null)
+      const [freshRows, freshItem] = await Promise.all([
+        apiFetchJson<SpareVariant[]>(`/api/v1/spares/items/${itemId}/variants`).catch(() => [] as SpareVariant[]),
+        apiFetchJson<SpareItem>(`/api/v1/spares/items/${itemId}`).catch(() => null),
+      ])
+      setVariantsRows(freshRows)
       if (freshItem) setVariantsDialogItem(freshItem)
+      updateSearchVariants(itemId, freshRows)
       if (subId) await refreshItems(subId)
       window.dispatchEvent(new Event("inventory-updated"))
       queryClient.invalidateQueries({ queryKey: ["/api/v1/spares"] })
@@ -915,7 +945,9 @@ function SparesPage() {
       ])
       setVariantsRows(rows)
       setVariantsDialogItem(freshItem)
+      updateSearchVariants(variantsDialogItem.id, rows)
       setEditVariantDialog(false)
+      window.dispatchEvent(new Event("inventory-updated"))
       if (variantsDialogItem.sub_category_id) {
         await refreshItems(variantsDialogItem.sub_category_id)
       }
@@ -1357,7 +1389,7 @@ function SparesPage() {
                                             <span className="tabular-nums">{items.length} of {meta.total} items</span>
                                             {items.length < meta.total && (
                                               <Button size="sm" variant="ghost" className="h-6 text-xs gap-1 -mr-1"
-                                                onClick={e => { e.stopPropagation(); loadItemsPage(sub.id, meta.page + 1, true) }}>
+                                                onClick={e => { e.stopPropagation(); loadItemsPage(sub.id, meta.page + 1, true, search || undefined) }}>
                                                 <ChevronsDown className="size-3" />Load more ({meta.total - items.length})
                                               </Button>
                                             )}

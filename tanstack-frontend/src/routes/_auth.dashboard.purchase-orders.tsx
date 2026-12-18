@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { notifyError } from "@/lib/toast"
 import { createFileRoute } from "@tanstack/react-router"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { z } from "zod"
@@ -307,7 +308,7 @@ function PurchaseOrdersPage() {
     },
     onError: (e: unknown) => {
       setDeletingId(null)
-      alert(e instanceof Error ? e.message : "Failed to delete purchase order")
+      notifyError(e instanceof Error ? e.message : "Failed to delete purchase order")
     },
   })
 

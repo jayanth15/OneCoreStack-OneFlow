@@ -81,6 +81,8 @@ import { Route as AuthDashboardInventorySparesIdIndexRouteImport } from './route
 import { Route as AuthDashboardProductionPlanningIdEditRouteImport } from './routes/_auth.dashboard.production.planning.$id.edit'
 import { Route as AuthDashboardProductionProcessingIdIndexRouteImport } from './routes/_auth.dashboard.production.processing.$id.index'
 import { Route as AuthDashboardProductionProcessingIdJobsRouteImport } from './routes/_auth.dashboard.production.processing.$id.jobs'
+import { Route as AuthDashboardProductionProcessingIdJobsNewRouteImport } from './routes/_auth.dashboard.production.processing.$id.jobs_.new'
+import { Route as AuthDashboardProductionProcessingIdJobsJobIdEditRouteImport } from './routes/_auth.dashboard.production.processing.$id.jobs_.$jobId.edit'
 import { Route as AuthDashboardInventorySparesIdSubCategoriesSubIdItemsNewRouteImport } from './routes/_auth.dashboard.inventory.spares.$id.sub-categories.$subId.items.new'
 
 const IndexRoute = IndexRouteImport.update({
@@ -494,6 +496,18 @@ const AuthDashboardProductionProcessingIdJobsRoute =
     path: '/jobs',
     getParentRoute: () => AuthDashboardProductionProcessingIdRoute,
   } as any)
+const AuthDashboardProductionProcessingIdJobsNewRoute =
+  AuthDashboardProductionProcessingIdJobsNewRouteImport.update({
+    id: '/jobs_/new',
+    path: '/jobs/new',
+    getParentRoute: () => AuthDashboardProductionProcessingIdRoute,
+  } as any)
+const AuthDashboardProductionProcessingIdJobsJobIdEditRoute =
+  AuthDashboardProductionProcessingIdJobsJobIdEditRouteImport.update({
+    id: '/jobs_/$jobId/edit',
+    path: '/jobs/$jobId/edit',
+    getParentRoute: () => AuthDashboardProductionProcessingIdRoute,
+  } as any)
 const AuthDashboardInventorySparesIdSubCategoriesSubIdItemsNewRoute =
   AuthDashboardInventorySparesIdSubCategoriesSubIdItemsNewRouteImport.update({
     id: '/sub-categories/$subId/items/new',
@@ -573,6 +587,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/production/processing/$id/jobs': typeof AuthDashboardProductionProcessingIdJobsRoute
   '/dashboard/inventory/spares/$id/': typeof AuthDashboardInventorySparesIdIndexRoute
   '/dashboard/production/processing/$id/': typeof AuthDashboardProductionProcessingIdIndexRoute
+  '/dashboard/production/processing/$id/jobs/new': typeof AuthDashboardProductionProcessingIdJobsNewRoute
+  '/dashboard/production/processing/$id/jobs/$jobId/edit': typeof AuthDashboardProductionProcessingIdJobsJobIdEditRoute
   '/dashboard/inventory/spares/$id/sub-categories/$subId/items/new': typeof AuthDashboardInventorySparesIdSubCategoriesSubIdItemsNewRoute
 }
 export interface FileRoutesByTo {
@@ -632,6 +648,8 @@ export interface FileRoutesByTo {
   '/dashboard/production/processing/$id/jobs': typeof AuthDashboardProductionProcessingIdJobsRoute
   '/dashboard/inventory/spares/$id': typeof AuthDashboardInventorySparesIdIndexRoute
   '/dashboard/production/processing/$id': typeof AuthDashboardProductionProcessingIdIndexRoute
+  '/dashboard/production/processing/$id/jobs/new': typeof AuthDashboardProductionProcessingIdJobsNewRoute
+  '/dashboard/production/processing/$id/jobs/$jobId/edit': typeof AuthDashboardProductionProcessingIdJobsJobIdEditRoute
   '/dashboard/inventory/spares/$id/sub-categories/$subId/items/new': typeof AuthDashboardInventorySparesIdSubCategoriesSubIdItemsNewRoute
 }
 export interface FileRoutesById {
@@ -708,6 +726,8 @@ export interface FileRoutesById {
   '/_auth/dashboard/production/processing/$id/jobs': typeof AuthDashboardProductionProcessingIdJobsRoute
   '/_auth/dashboard/inventory/spares/$id/': typeof AuthDashboardInventorySparesIdIndexRoute
   '/_auth/dashboard/production/processing/$id/': typeof AuthDashboardProductionProcessingIdIndexRoute
+  '/_auth/dashboard/production/processing/$id/jobs_/new': typeof AuthDashboardProductionProcessingIdJobsNewRoute
+  '/_auth/dashboard/production/processing/$id/jobs_/$jobId/edit': typeof AuthDashboardProductionProcessingIdJobsJobIdEditRoute
   '/_auth/dashboard/inventory/spares/$id/sub-categories/$subId/items/new': typeof AuthDashboardInventorySparesIdSubCategoriesSubIdItemsNewRoute
 }
 export interface FileRouteTypes {
@@ -784,6 +804,8 @@ export interface FileRouteTypes {
     | '/dashboard/production/processing/$id/jobs'
     | '/dashboard/inventory/spares/$id/'
     | '/dashboard/production/processing/$id/'
+    | '/dashboard/production/processing/$id/jobs/new'
+    | '/dashboard/production/processing/$id/jobs/$jobId/edit'
     | '/dashboard/inventory/spares/$id/sub-categories/$subId/items/new'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -843,6 +865,8 @@ export interface FileRouteTypes {
     | '/dashboard/production/processing/$id/jobs'
     | '/dashboard/inventory/spares/$id'
     | '/dashboard/production/processing/$id'
+    | '/dashboard/production/processing/$id/jobs/new'
+    | '/dashboard/production/processing/$id/jobs/$jobId/edit'
     | '/dashboard/inventory/spares/$id/sub-categories/$subId/items/new'
   id:
     | '__root__'
@@ -918,6 +942,8 @@ export interface FileRouteTypes {
     | '/_auth/dashboard/production/processing/$id/jobs'
     | '/_auth/dashboard/inventory/spares/$id/'
     | '/_auth/dashboard/production/processing/$id/'
+    | '/_auth/dashboard/production/processing/$id/jobs_/new'
+    | '/_auth/dashboard/production/processing/$id/jobs_/$jobId/edit'
     | '/_auth/dashboard/inventory/spares/$id/sub-categories/$subId/items/new'
   fileRoutesById: FileRoutesById
 }
@@ -1435,6 +1461,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthDashboardProductionProcessingIdJobsRouteImport
       parentRoute: typeof AuthDashboardProductionProcessingIdRoute
     }
+    '/_auth/dashboard/production/processing/$id/jobs_/new': {
+      id: '/_auth/dashboard/production/processing/$id/jobs_/new'
+      path: '/jobs/new'
+      fullPath: '/dashboard/production/processing/$id/jobs/new'
+      preLoaderRoute: typeof AuthDashboardProductionProcessingIdJobsNewRouteImport
+      parentRoute: typeof AuthDashboardProductionProcessingIdRoute
+    }
+    '/_auth/dashboard/production/processing/$id/jobs_/$jobId/edit': {
+      id: '/_auth/dashboard/production/processing/$id/jobs_/$jobId/edit'
+      path: '/jobs/$jobId/edit'
+      fullPath: '/dashboard/production/processing/$id/jobs/$jobId/edit'
+      preLoaderRoute: typeof AuthDashboardProductionProcessingIdJobsJobIdEditRouteImport
+      parentRoute: typeof AuthDashboardProductionProcessingIdRoute
+    }
     '/_auth/dashboard/inventory/spares/$id/sub-categories/$subId/items/new': {
       id: '/_auth/dashboard/inventory/spares/$id/sub-categories/$subId/items/new'
       path: '/sub-categories/$subId/items/new'
@@ -1569,6 +1609,8 @@ const AuthDashboardProductionPlanningRouteWithChildren =
 interface AuthDashboardProductionProcessingIdRouteChildren {
   AuthDashboardProductionProcessingIdJobsRoute: typeof AuthDashboardProductionProcessingIdJobsRoute
   AuthDashboardProductionProcessingIdIndexRoute: typeof AuthDashboardProductionProcessingIdIndexRoute
+  AuthDashboardProductionProcessingIdJobsNewRoute: typeof AuthDashboardProductionProcessingIdJobsNewRoute
+  AuthDashboardProductionProcessingIdJobsJobIdEditRoute: typeof AuthDashboardProductionProcessingIdJobsJobIdEditRoute
 }
 
 const AuthDashboardProductionProcessingIdRouteChildren: AuthDashboardProductionProcessingIdRouteChildren =
@@ -1577,6 +1619,10 @@ const AuthDashboardProductionProcessingIdRouteChildren: AuthDashboardProductionP
       AuthDashboardProductionProcessingIdJobsRoute,
     AuthDashboardProductionProcessingIdIndexRoute:
       AuthDashboardProductionProcessingIdIndexRoute,
+    AuthDashboardProductionProcessingIdJobsNewRoute:
+      AuthDashboardProductionProcessingIdJobsNewRoute,
+    AuthDashboardProductionProcessingIdJobsJobIdEditRoute:
+      AuthDashboardProductionProcessingIdJobsJobIdEditRoute,
   }
 
 const AuthDashboardProductionProcessingIdRouteWithChildren =

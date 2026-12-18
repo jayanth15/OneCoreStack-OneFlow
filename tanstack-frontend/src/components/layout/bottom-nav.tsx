@@ -27,8 +27,8 @@ import {
 } from "lucide-react"
 import { usePwaInstall } from "@/hooks/use-pwa-install"
 import { cn } from "@/lib/utils"
+import { useInboxCount } from "@/hooks/use-live-updates"
 import { getCurrentUser, ALL_INVENTORY_TYPES, refreshCurrentUser } from "@/lib/user"
-import { apiFetchJson } from "@/lib/api"
 import type { CurrentUser } from "@/lib/user"
 import { apiLogout } from "@/lib/auth"
 import { UserAvatar } from "@/components/layout/top-bar"
@@ -73,22 +73,9 @@ export function BottomNav() {
   const [gatePassAccess, setGatePassAccess] = useState(false)
   const [purchaseAccess, setPurchaseAccess] = useState(false)
   const [user, setUser] = useState<CurrentUser | null>(null)
-  const [requestCount, setRequestCount] = useState(0)
+  const { data: inboxCount } = useInboxCount()
+  const requestCount = inboxCount?.count ?? 0
   const { canInstall, canPrompt, isIOS, isAndroidHTTP, needsCert, isManual, install } = usePwaInstall()
-
-  useEffect(() => {
-    async function fetchCounts() {
-      try {
-        const res = await apiFetchJson<{ count: number }>("/api/v1/requests/inbox-count")
-        setRequestCount(res.count ?? 0)
-      } catch {
-        /* ignore */
-      }
-    }
-    fetchCounts()
-    const interval = setInterval(fetchCounts, 30_000)
-    return () => clearInterval(interval)
-  }, [])
 
   const applyUserRef = useRef<(u: CurrentUser | null) => void>(() => {})
   useEffect(() => {
@@ -149,14 +136,24 @@ export function BottomNav() {
     <>
       {/* More menu overlay */}
       {moreOpen && (
-        <div
+        <button
+          type="button"
           className="hidden max-md:block fixed inset-0 z-40 bg-black/40"
           onClick={() => setMoreOpen(false)}
+          aria-label="Close menu"
         />
       )}
 
       {/* More drawer that slides from bottom */}
       <div
+        id="bottom-nav-more"
+        role="dialog"
+        aria-modal="true"
+        aria-label="More navigation"
+        aria-hidden={!moreOpen}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setMoreOpen(false)
+        }}
         className={cn(
           "hidden max-md:block fixed bottom-16 left-0 right-0 z-50 bg-background border-t rounded-t-2xl shadow-2xl transition-transform duration-300",
           moreOpen ? "translate-y-0" : "translate-y-full pointer-events-none"
@@ -202,20 +199,20 @@ export function BottomNav() {
                 </span>
               </div>
             </div>
-            <button onClick={() => setMoreOpen(false)} className="p-1 rounded-md hover:bg-muted shrink-0">
-              <X className="size-4" />
+            <button type="button" onClick={() => setMoreOpen(false)} className="p-1 rounded-md hover:bg-muted shrink-0" aria-label="Close menu">
+              <X className="size-4" aria-hidden="true" />
             </button>
           </div>
         )}
         {!user && (
           <div className="flex items-center justify-between px-5 py-3 border-b">
             <span className="text-sm font-semibold">More</span>
-            <button onClick={() => setMoreOpen(false)} className="p-1 rounded-md hover:bg-muted">
-              <X className="size-4" />
+            <button type="button" onClick={() => setMoreOpen(false)} className="p-1 rounded-md hover:bg-muted" aria-label="Close menu">
+              <X className="size-4" aria-hidden="true" />
             </button>
           </div>
         )}
-        <nav className="px-3 py-2 space-y-0.5">
+        <nav className="px-3 py-2 space-y-0.5" aria-label="More pages">
           {moreNavItems.map((item) => (
             <Link
               key={item.href}
@@ -293,7 +290,7 @@ export function BottomNav() {
       </div>
 
       {/* Bottom tab bar */}
-      <nav className="hidden max-md:flex fixed bottom-0 left-0 right-0 z-50 bg-background border-t h-16">
+      <nav className="hidden max-md:flex fixed bottom-0 left-0 right-0 z-50 bg-background border-t h-16" aria-label="Primary navigation">
         {PRIMARY_NAV.map((item) => (
           <Link
             key={item.href}
@@ -318,7 +315,11 @@ export function BottomNav() {
         {/* More button — shown when there are nav items OR when PWA can be installed */}
         {(moreNavItems.length > 0 || canInstall) && (
           <button
+            type="button"
             onClick={() => setMoreOpen((v) => !v)}
+            aria-haspopup="dialog"
+            aria-expanded={moreOpen}
+            aria-controls="bottom-nav-more"
             className={cn(
               "flex-1 flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors",
               moreActive || moreOpen

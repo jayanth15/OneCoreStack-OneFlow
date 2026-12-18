@@ -56,8 +56,13 @@ class Settings(BaseSettings):
     module_quality: bool = False
     module_dispatch: bool = False
 
-    # Unified requests feature flag — controls shim router activation
+    # Unified requests feature flag.
     unified_requests_enabled: bool = True
+
+    # Backward-compatible /api/v1/purchase-requests and /api/v1/marketing-requests
+    # shims. Set to false once all clients use /api/v1/requests; the shims are
+    # scheduled for removal in a future release.
+    legacy_request_shims_enabled: bool = True
 
     # Auto-seed a default admin user on empty databases (set to False in production)
     auto_seed_admin: bool = False

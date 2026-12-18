@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { notifyError } from "@/lib/toast"
 import { createFileRoute } from "@tanstack/react-router"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { z } from "zod"
@@ -17,24 +18,9 @@ import { RequestDetailDialog } from "@/components/requests/request-detail-dialog
 import { PageHeader } from "@/components/layout/page-header"
 import { ChevronLeft, ChevronRight, FileText, Plus, Search, Settings, ShoppingCart } from "lucide-react"
 import { Input } from "@/components/ui/input"
+import { REQUEST_STATUS_BADGES, REQUEST_TYPE_LABELS, normalizeRequestTab, requestDirectionForUser } from "@/lib/request-ui"
 
 const PAGE_SIZE = 10
-
-const STATUS_BADGES: Record<string, string> = {
-  pending: "bg-muted text-slate-700",
-  approved: "bg-primary/10 text-primary",
-  in_progress: "bg-warning/15 text-warning",
-  awaiting_signoff: "bg-purple-100 text-purple-700",
-  received: "bg-success/10 text-success",
-  not_approved: "bg-destructive/10 text-destructive",
-  cancelled: "bg-muted text-muted-foreground",
-}
-
-const REQUEST_TYPE_LABELS: Record<string, string> = {
-  internal_transfer: "Internal transfer",
-  vendor_purchase: "Purchase request",
-  customer_dispatch: "Customer dispatch",
-}
 
 interface DeptRef {
   id: number
@@ -45,42 +31,6 @@ interface DeptRef {
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "unknown error"
-}
-
-function requestDirectionForUser(request: RequestListItem, user: CurrentUser) {
-  const userDeptCodes = new Set(user.department_codes ?? [])
-  const targetDepartments = request.target_departments?.length
-    ? request.target_departments
-    : [request.department].filter((code): code is string => Boolean(code))
-  const isIncoming = targetDepartments.some((code) => userDeptCodes.has(code))
-  const isOutgoing = Boolean(
-    (request.from_department && userDeptCodes.has(request.from_department))
-    || request.requested_by_username === user.username,
-  )
-
-  if (isIncoming && isOutgoing) {
-    return { label: "In & out", className: "border-amber-200 bg-amber-50 text-amber-700" }
-  }
-  if (isIncoming) {
-    return { label: "To your dept", className: "border-emerald-200 bg-emerald-50 text-emerald-700" }
-  }
-  if (isOutgoing) {
-    return { label: "From your dept", className: "border-sky-200 bg-sky-50 text-sky-700" }
-  }
-  return { label: "Related", className: "border-border bg-muted text-muted-foreground" }
-}
-
-const VALID_TABS: TypeTabsValue[] = ["all", "inbox", "internal_transfer", "vendor_purchase", "customer_dispatch"]
-const TAB_ALIASES: Record<string, TypeTabsValue> = {
-  internal: "internal_transfer",
-  customer: "customer_dispatch",
-}
-
-function normalizeTab(raw: string | undefined): TypeTabsValue {
-  if (!raw) return "all"
-  const aliased = TAB_ALIASES[raw]
-  if (aliased) return aliased
-  return VALID_TABS.includes(raw as TypeTabsValue) ? (raw as TypeTabsValue) : "all"
 }
 
 export const Route = createFileRoute("/_auth/dashboard/requests")({
@@ -98,7 +48,7 @@ function RequestsPage() {
   const search = Route.useSearch()
   const queryClient = useQueryClient()
 
-  const tab = normalizeTab(search.tab)
+  const tab = normalizeRequestTab(search.tab)
   const tabParam = search.tab
   const pageNum = Math.max(1, search.page ?? 1)
   const searchTerm = search.search ?? ""
@@ -222,7 +172,7 @@ function RequestsPage() {
       await createMutation.mutateAsync(payload)
     } catch (e: unknown) {
       console.error("Create failed:", e)
-      alert(`Create failed: ${errorMessage(e)}`)
+      notifyError(`Create failed: ${errorMessage(e)}`)
       throw e
     } finally {
       setCreateBusy(false)
@@ -235,7 +185,7 @@ function RequestsPage() {
       await configMutation.mutateAsync(purchaseDeptIds)
     } catch (e: unknown) {
       console.error("Purchase request config failed:", e)
-      alert(`Save failed: ${errorMessage(e)}`)
+      notifyError(`Save failed: ${errorMessage(e)}`)
     } finally {
       setConfigSaving(false)
     }
@@ -456,7 +406,7 @@ function RequestsPage() {
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <span className="text-xs text-muted-foreground">qty {r.quantity}</span>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_BADGES[r.status]}`}>
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${REQUEST_STATUS_BADGES[r.status]}`}>
                         {r.status}
                       </span>
                     </div>

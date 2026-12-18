@@ -1,8 +1,10 @@
-"""Shim router for /api/v1/purchase-requests.
+"""Shim router for /api/v1/purchase-requests (deprecated).
 
 Delegates to the unified /api/v1/requests router. Kept for back-compat
-with old frontend clients and external integrations. The implementation
-lives in app/routers/requests.py.
+with old frontend clients and external integrations. Can be disabled with
+``LEGACY_REQUEST_SHIMS_ENABLED=false`` and is scheduled for removal once
+clients migrate to /api/v1/requests. The implementation lives in
+app/routers/requests.py.
 """
 from fastapi import APIRouter, Depends
 from sqlmodel import Session

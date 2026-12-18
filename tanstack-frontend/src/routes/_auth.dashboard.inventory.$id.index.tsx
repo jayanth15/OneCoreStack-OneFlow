@@ -1,4 +1,5 @@
 import { useRef, useState } from "react"
+import { notifyError } from "@/lib/toast"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
 import { PageHeader } from "@/components/layout/page-header"
@@ -18,8 +19,6 @@ export const Route = createFileRoute("/_auth/dashboard/inventory/$id/")({
   component: InventoryDetailPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -181,7 +180,7 @@ function InventoryDetailPage() {
       })
       detailQuery.refetch()
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Upload failed")
+      notifyError(err instanceof Error ? err.message : "Upload failed")
     } finally {
       setPdfUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ""
@@ -204,7 +203,7 @@ function InventoryDetailPage() {
       window.open(url, "_blank")
       setTimeout(() => URL.revokeObjectURL(url), 10_000)
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Failed to load drawing")
+      notifyError(err instanceof Error ? err.message : "Failed to load drawing")
     } finally {
       setPdfViewing(false)
     }
@@ -299,7 +298,7 @@ function InventoryDetailPage() {
                       <Building2 className="size-3.5" />
                       Vendor:{" "}
                       <Link
-                        to={dynTo(`/dashboard/vendors/${encodeURIComponent(item.vendor_name)}`)}
+                        to="/dashboard/vendors/$name" params={{ name: item.vendor_name }}
                         className="font-semibold text-primary hover:underline"
                       >
                         {item.vendor_name}
@@ -370,7 +369,7 @@ function InventoryDetailPage() {
                         <div key={b.bom_id} className="rounded-lg border p-3 space-y-2">
                           <div className="font-medium text-sm">
                             {b.fg_item_id ? (
-                              <Link to={dynTo(`/dashboard/inventory/${b.fg_item_id}`)} className="hover:underline text-primary">{b.product_name}</Link>
+                              <Link to="/dashboard/inventory/$id" params={{ id: String(b.fg_item_id) }} className="hover:underline text-primary">{b.product_name}</Link>
                             ) : b.product_name}
                           </div>
                           {b.fg_available_qty != null && (
@@ -417,7 +416,7 @@ function InventoryDetailPage() {
                               <td className="py-3 pr-4">
                                 <div className="font-medium">
                                   {b.fg_item_id ? (
-                                    <Link to={dynTo(`/dashboard/inventory/${b.fg_item_id}`)} className="hover:underline text-primary">
+                                    <Link to="/dashboard/inventory/$id" params={{ id: String(b.fg_item_id) }} className="hover:underline text-primary">
                                       {b.product_name}
                                     </Link>
                                   ) : b.product_name}
@@ -520,7 +519,7 @@ function InventoryDetailPage() {
                           <div key={s.id} className="rounded-lg border p-3 space-y-2">
                             <div className="flex items-center justify-between gap-2">
                               <div className="min-w-0">
-                                <Link to={dynTo(`/dashboard/schedule/${s.id}/edit`)} className="font-mono text-xs hover:underline text-primary">{s.schedule_number}</Link>
+                                <Link to="/dashboard/schedule/$id/edit" params={{ id: String(s.id) }} className="font-mono text-xs hover:underline text-primary">{s.schedule_number}</Link>
                                 <p className="font-medium text-sm truncate">{s.customer_name}</p>
                               </div>
                               <span className={`text-xs font-medium px-2 py-0.5 rounded-full shrink-0 ${STATUS_BADGE[s.status] ?? "bg-muted"}`}>
@@ -564,7 +563,7 @@ function InventoryDetailPage() {
                             {item.schedules.map((s) => (
                               <tr key={s.id} className="border-b last:border-0 hover:bg-muted/30">
                                 <td className="py-2.5 pr-4">
-                                  <Link to={dynTo(`/dashboard/schedule/${s.id}/edit`)} className="font-mono text-xs hover:underline text-primary">
+                                  <Link to="/dashboard/schedule/$id/edit" params={{ id: String(s.id) }} className="font-mono text-xs hover:underline text-primary">
                                     {s.schedule_number}
                                   </Link>
                                 </td>
@@ -687,7 +686,7 @@ function InventoryDetailPage() {
                           {item.bom_requirements.map((r) => (
                             <div key={r.bom_id} className="rounded-lg border p-3 space-y-2">
                               <div>
-                                <Link to={dynTo(`/dashboard/inventory/${r.raw_material_id}`)} className="font-medium text-sm hover:underline text-primary">
+                                <Link to="/dashboard/inventory/$id" params={{ id: String(r.raw_material_id) }} className="font-medium text-sm hover:underline text-primary">
                                   {r.raw_material_name}
                                 </Link>
                                 <p className="text-xs text-muted-foreground font-mono">{r.raw_material_code}</p>
@@ -732,7 +731,7 @@ function InventoryDetailPage() {
                               {item.bom_requirements.map((r) => (
                                 <tr key={r.bom_id} className="border-b last:border-0 hover:bg-muted/30">
                                   <td className="py-3 pr-4">
-                                    <Link to={dynTo(`/dashboard/inventory/${r.raw_material_id}`)} className="font-medium hover:underline text-primary">
+                                    <Link to="/dashboard/inventory/$id" params={{ id: String(r.raw_material_id) }} className="font-medium hover:underline text-primary">
                                       {r.raw_material_name}
                                     </Link>
                                     <div className="text-xs text-muted-foreground font-mono">{r.raw_material_code}</div>

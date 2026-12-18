@@ -1,12 +1,18 @@
-import { useCallback, useEffect, useRef, useState } from "react"
-import { useQueryClient } from "@tanstack/react-query"
+import { useCallback, useEffect, useId, useRef, useState } from "react"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useRouter } from "@tanstack/react-router"
 import { Bell, BellOff, CheckCheck, Loader2, LogOut, RefreshCw } from "lucide-react"
 import { apiFetchJson } from "@/lib/api"
 import { getCurrentUser, ALL_INVENTORY_TYPES } from "@/lib/user"
 import type { CurrentUser } from "@/lib/user"
 import { apiLogout } from "@/lib/auth"
+import { notifyError } from "@/lib/toast"
 import { cn } from "@/lib/utils"
+import {
+  LIVE_REFETCH_INTERVAL_MS,
+  NOTIFICATIONS_URL,
+  UNREAD_COUNT_URL,
+} from "@/hooks/use-live-updates"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -35,6 +41,10 @@ function fmtAge(iso: string): string {
 
 function roleLabel(role: string): string {
   return role.replace(/_/g, " ").toUpperCase()
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "Something went wrong"
 }
 
 // ── UserAvatar ────────────────────────────────────────────────────────────────
@@ -67,83 +77,84 @@ export function UserAvatar({
   )
 }
 
+// ── Popover keyboard helper ──────────────────────────────────────────────────
+
+function handlePopoverKeyDown(
+  event: React.KeyboardEvent,
+  onClose: () => void,
+  trigger: React.RefObject<HTMLButtonElement | null>,
+) {
+  if (event.key === "Escape") {
+    event.stopPropagation()
+    onClose()
+    trigger.current?.focus()
+  }
+}
+
 // ── NotificationBell ──────────────────────────────────────────────────────────
 
 function NotificationBell() {
   const router = useRouter()
-  const [notifications, setNotifications] = useState<Notification[]>([])
+  const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState<string | null>(null)
   const dropdownRef = useRef<HTMLDivElement>(null)
-  const fetchSequence = useRef(0)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const panelId = useId()
 
+  const notificationsQuery = useQuery<Notification[]>({
+    queryKey: [NOTIFICATIONS_URL],
+    queryFn: () => apiFetchJson<Notification[]>(NOTIFICATIONS_URL),
+    refetchInterval: LIVE_REFETCH_INTERVAL_MS,
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: true,
+  })
+
+  const notifications = notificationsQuery.data ?? []
+  const loading = notificationsQuery.isLoading
+  const loadError = notificationsQuery.error ? errorMessage(notificationsQuery.error) : null
   const unreadCount = notifications.filter((n) => !n.is_read).length
 
-  const fetchNotifications = useCallback(async () => {
-    const sequence = ++fetchSequence.current
-    setLoading(true)
-    try {
-      const data = await apiFetchJson<Notification[]>("/api/v1/notifications")
-      if (sequence === fetchSequence.current) {
-        setNotifications(data)
-        setLoadError(null)
-      }
-    } catch (error: unknown) {
-      if (sequence === fetchSequence.current) {
-        setLoadError(error instanceof Error ? error.message : "Failed to load notifications")
-      }
-    } finally {
-      if (sequence === fetchSequence.current) setLoading(false)
-    }
-  }, [])
+  const close = useCallback(() => setOpen(false), [])
 
+  // Move focus into the panel when opened so keyboard users land inside it.
   useEffect(() => {
-    void fetchNotifications()
-    const interval = window.setInterval(fetchNotifications, 30_000)
-    const refresh = () => void fetchNotifications()
-    const onVisibility = () => {
-      if (document.visibilityState === "visible") refresh()
-    }
-    window.addEventListener("focus", refresh)
-    window.addEventListener("notifications-updated", refresh)
-    document.addEventListener("visibilitychange", onVisibility)
-    return () => {
-      window.clearInterval(interval)
-      window.removeEventListener("focus", refresh)
-      window.removeEventListener("notifications-updated", refresh)
-      document.removeEventListener("visibilitychange", onVisibility)
-    }
-  }, [fetchNotifications])
+    if (open) panelRef.current?.focus()
+  }, [open])
 
   // Close on outside click
   useEffect(() => {
+    if (!open) return
     function onClickOutside(e: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setOpen(false)
       }
     }
-    if (open) document.addEventListener("mousedown", onClickOutside)
+    document.addEventListener("mousedown", onClickOutside)
     return () => document.removeEventListener("mousedown", onClickOutside)
   }, [open])
 
   async function markRead(id: number) {
     try {
       await apiFetchJson(`/api/v1/notifications/${id}/read`, { method: "POST" })
-      setNotifications((prev) => prev.filter((n) => n.id !== id))
+      queryClient.setQueryData<Notification[]>([NOTIFICATIONS_URL], (prev) =>
+        (prev ?? []).filter((n) => n.id !== id),
+      )
+      void queryClient.invalidateQueries({ queryKey: [UNREAD_COUNT_URL], exact: true })
       window.dispatchEvent(new Event("notifications-updated"))
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : "Failed to mark notification as read")
+      notifyError(errorMessage(e))
     }
   }
 
   async function markAllRead() {
     try {
       await apiFetchJson("/api/v1/notifications/read-all", { method: "POST" })
-      setNotifications([])
+      queryClient.setQueryData<Notification[]>([NOTIFICATIONS_URL], [])
+      void queryClient.invalidateQueries({ queryKey: [UNREAD_COUNT_URL], exact: true })
       window.dispatchEvent(new Event("notifications-updated"))
     } catch (e: unknown) {
-      alert(e instanceof Error ? e.message : "Failed to mark all notifications as read")
+      notifyError(errorMessage(e))
     }
   }
 
@@ -154,17 +165,20 @@ function NotificationBell() {
   }
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div
+      className="relative"
+      ref={dropdownRef}
+      onKeyDown={(e) => handlePopoverKeyDown(e, close, triggerRef)}
+    >
       <button
+        ref={triggerRef}
         type="button"
-        onClick={() => setOpen((current) => {
-          const next = !current
-          if (next) void fetchNotifications()
-          return next
-        })}
-        className="relative flex items-center justify-center size-9 rounded-full hover:bg-muted transition-colors"
-        aria-label="Notifications"
+        onClick={() => setOpen((current) => !current)}
+        className="relative flex items-center justify-center size-9 rounded-full hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+        aria-haspopup="dialog"
         aria-expanded={open}
+        aria-controls={panelId}
       >
         {unreadCount > 0 ? (
           <Bell className="size-4.5" />
@@ -172,14 +186,21 @@ function NotificationBell() {
           <Bell className="size-4.5 text-muted-foreground" />
         )}
         {unreadCount > 0 && (
-          <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 rounded-full bg-destructive text-[10px] font-bold text-white flex items-center justify-center px-1">
+          <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 rounded-full bg-destructive text-[10px] font-bold text-white flex items-center justify-center px-1" aria-hidden="true">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1.5 w-80 max-h-[70vh] flex flex-col rounded-xl border bg-popover shadow-md z-50 overflow-hidden">
+        <div
+          ref={panelRef}
+          id={panelId}
+          role="dialog"
+          aria-label="Notifications"
+          tabIndex={-1}
+          className="absolute right-0 top-full mt-1.5 w-80 max-h-[70vh] flex flex-col rounded-xl border bg-popover shadow-md z-50 overflow-hidden outline-none"
+        >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b shrink-0">
             <span className="text-sm font-semibold">
@@ -187,6 +208,7 @@ function NotificationBell() {
             </span>
             {unreadCount > 0 && (
               <button
+                type="button"
                 onClick={markAllRead}
                 className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
@@ -208,7 +230,7 @@ function NotificationBell() {
                 <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{loadError}</p>
                 <button
                   type="button"
-                  onClick={() => void fetchNotifications()}
+                  onClick={() => void notificationsQuery.refetch()}
                   className="mt-3 flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium hover:bg-muted"
                 >
                   <RefreshCw className="size-3.5" /> Retry
@@ -223,6 +245,7 @@ function NotificationBell() {
               notifications.map((n) => (
                 <button
                   key={n.id}
+                  type="button"
                   onClick={() => handleNotifClick(n)}
                   className={cn(
                     "w-full text-left px-4 py-3 border-b last:border-0 hover:bg-muted/60 transition-colors",
@@ -234,7 +257,12 @@ function NotificationBell() {
                     <span className="text-[10px] text-muted-foreground shrink-0 mt-0.5">{fmtAge(n.created_at)}</span>
                   </div>
                   {n.body && <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{n.body}</p>}
-                  {!n.is_read && <span className="inline-block mt-1 size-1.5 rounded-full bg-primary" />}
+                  {!n.is_read && (
+                    <>
+                      <span className="inline-block mt-1 size-1.5 rounded-full bg-primary" aria-hidden="true" />
+                      <span className="sr-only">Unread</span>
+                    </>
+                  )}
                 </button>
               ))
             )}
@@ -252,6 +280,9 @@ function UserMenu({ user }: { user: CurrentUser }) {
   const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const panelId = useId()
 
   const deptCodes = user.department_codes ?? []
   const deptNames = user.department_names ?? []
@@ -265,12 +296,17 @@ function UserMenu({ user }: { user: CurrentUser }) {
       : user.inventory_access.length
 
   useEffect(() => {
+    if (open) panelRef.current?.focus()
+  }, [open])
+
+  useEffect(() => {
+    if (!open) return
     function onClickOutside(e: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setOpen(false)
       }
     }
-    if (open) document.addEventListener("mousedown", onClickOutside)
+    document.addEventListener("mousedown", onClickOutside)
     return () => document.removeEventListener("mousedown", onClickOutside)
   }, [open])
 
@@ -281,18 +317,34 @@ function UserMenu({ user }: { user: CurrentUser }) {
   }
 
   return (
-    <div className="relative" ref={menuRef}>
+    <div
+      className="relative"
+      ref={menuRef}
+      onKeyDown={(e) => handlePopoverKeyDown(e, () => setOpen(false), triggerRef)}
+    >
       <button
+        ref={triggerRef}
+        type="button"
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-muted transition-colors"
+        className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-muted transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         aria-label="User menu"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={panelId}
       >
         <UserAvatar username={user.username} photoBase64={user.photo_base64} />
         <span className="text-sm font-medium max-w-[120px] truncate">{user.username}</span>
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-1.5 w-64 rounded-xl border bg-popover shadow-md z-50 overflow-hidden">
+        <div
+          ref={panelRef}
+          id={panelId}
+          role="dialog"
+          aria-label="User menu"
+          tabIndex={-1}
+          className="absolute right-0 top-full mt-1.5 w-64 rounded-xl border bg-popover shadow-md z-50 overflow-hidden outline-none"
+        >
           {/* Profile header */}
           <div className="flex flex-col items-center gap-3 px-4 py-4 border-b bg-muted/30">
             <UserAvatar username={user.username} photoBase64={user.photo_base64} size="lg" />
@@ -318,6 +370,7 @@ function UserMenu({ user }: { user: CurrentUser }) {
           {/* Sign out */}
           <div className="py-1">
             <button
+              type="button"
               onClick={handleSignOut}
               className="w-full flex items-center gap-2 px-4 py-2.5 text-sm text-destructive hover:bg-destructive/10 transition-colors"
             >

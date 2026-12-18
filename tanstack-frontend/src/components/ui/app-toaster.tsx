@@ -1,21 +1,18 @@
 import { useEffect, useRef, useState } from "react"
 import { AlertCircle, X } from "lucide-react"
+import { TOAST_EVENT } from "@/lib/toast"
 
 type AppToast = {
   id: number
   message: string
 }
 
-const TOAST_EVENT = "oneflow:notify-error"
-
-export function notifyError(message: string) {
-  window.dispatchEvent(new CustomEvent<string>(TOAST_EVENT, { detail: message }))
-}
-
 /**
- * Accessible, non-blocking replacement for the migrated application's native
- * alert dialogs. Existing alert call sites are captured here so errors render
- * consistently while each feature is gradually moved to `notifyError`.
+ * Accessible, non-blocking error toast host.
+ *
+ * Components call `notifyError()` from `@/lib/toast`. `window.alert` is also
+ * shimmed as a safety net for any legacy/unmigrated call site so native alert
+ * dialogs never block the UI.
  */
 export function AppToaster() {
   const [toasts, setToasts] = useState<AppToast[]>([])

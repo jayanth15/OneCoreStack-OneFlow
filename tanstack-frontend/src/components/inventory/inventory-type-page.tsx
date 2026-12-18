@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { notifyError } from "@/lib/toast"
 import { Link, useLocation, useNavigate } from "@tanstack/react-router"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { PageHeader } from "@/components/layout/page-header"
@@ -22,8 +23,6 @@ import {
 } from "lucide-react"
 import { fetchAllPages, openPrintWindow } from "@/lib/print-report"
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -242,7 +241,7 @@ export function InventoryTypePage({ itemType, label, description, basePath }: Pr
       queryClient.invalidateQueries({ queryKey: ["/api/v1/inventory"] })
     },
     onError: (e: unknown) => {
-      alert(e instanceof Error ? e.message : "Delete failed")
+      notifyError(e instanceof Error ? e.message : "Delete failed")
     },
   })
 
@@ -257,7 +256,7 @@ export function InventoryTypePage({ itemType, label, description, basePath }: Pr
       queryClient.invalidateQueries({ queryKey: ["/api/v1/inventory"] })
     },
     onError: (e: unknown) => {
-      alert(e instanceof Error ? e.message : "Restore failed")
+      notifyError(e instanceof Error ? e.message : "Restore failed")
     },
   })
 
@@ -523,7 +522,7 @@ export function InventoryTypePage({ itemType, label, description, basePath }: Pr
                     className={`rounded-lg border p-4 space-y-2.5 ${!item.is_active ? "opacity-60" : ""}`}>
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <Link to={dynTo(`/dashboard/inventory/${item.id}`)}
+                        <Link to="/dashboard/inventory/$id" params={{ id: String(item.id) }}
                           className="font-medium text-sm hover:underline">{item.name}</Link>
                         <div className="text-xs text-muted-foreground font-mono">{item.code}</div>
                         {!item.is_active && <span className="text-xs text-muted-foreground">(inactive)</span>}
@@ -651,7 +650,7 @@ export function InventoryTypePage({ itemType, label, description, basePath }: Pr
                             {fmtDate(item.updated_at)}
                           </td>
                           <td className="px-4 py-3 max-w-[220px]">
-                            <Link to={dynTo(`/dashboard/inventory/${item.id}`)}
+                            <Link to="/dashboard/inventory/$id" params={{ id: String(item.id) }}
                               className="font-medium text-sm hover:underline truncate block"
                               title={item.name}>{item.name}</Link>
                             <div className="text-xs text-muted-foreground font-mono truncate">{item.code}</div>

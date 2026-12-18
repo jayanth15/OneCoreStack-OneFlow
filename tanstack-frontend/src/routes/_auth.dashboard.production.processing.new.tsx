@@ -92,7 +92,7 @@ function NewProductionOrderPage() {
       }),
     onSuccess: (created) => {
       queryClient.invalidateQueries({ queryKey: ["/api/v1/production"] })
-      navigate({ href: dynTo(`/dashboard/production/processing/${created.id}`) })
+      navigate({ href: (`/dashboard/production/processing/${created.id}`) })
     },
     onError: (e: unknown) => {
       setError(e instanceof Error ? e.message : "Save failed")
@@ -233,5 +233,3 @@ function NewProductionOrderPage() {
   )
 }
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s

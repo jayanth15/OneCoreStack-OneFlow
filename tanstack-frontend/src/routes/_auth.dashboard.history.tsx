@@ -23,8 +23,6 @@ export const Route = createFileRoute("/_auth/dashboard/history")({
   component: HistoryPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -748,8 +746,8 @@ function HistoryPage() {
                     {linkedReceipt && <p className="font-mono font-semibold">Receipt {linkedReceipt.receipt_number} · {linkedReceipt.status.replaceAll("_", " ")}</p>}
                   </div>
                   <div className="flex gap-2">
-                    {linkedRequest && <Button size="sm" variant="outline" onClick={() => navigate({ href: dynTo(`/dashboard/requests?highlight=${linkedRequest.id}`) })}>Open request</Button>}
-                    {linkedReceipt && <Button size="sm" variant="outline" onClick={() => navigate({ href: dynTo(`/dashboard/receipts?receipt=${linkedReceipt.id}`) })}>Open receipt</Button>}
+                    {linkedRequest && <Button size="sm" variant="outline" onClick={() => navigate({ href: (`/dashboard/requests?highlight=${linkedRequest.id}`) })}>Open request</Button>}
+                    {linkedReceipt && <Button size="sm" variant="outline" onClick={() => navigate({ href: (`/dashboard/receipts?receipt=${linkedReceipt.id}`) })}>Open receipt</Button>}
                   </div>
                 </div>
                 <div className="space-y-1 text-sm">

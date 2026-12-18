@@ -18,8 +18,6 @@ export const Route = createFileRoute("/_auth/dashboard/production/processing/$id
   component: ProductionOrderDetailPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -450,11 +448,11 @@ function ProductionOrderDetailPage() {
               <h2 className="text-lg font-semibold">Job Cards</h2>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline"
-                  onClick={() => navigate({ href: dynTo(`/dashboard/production/processing/${order.id}/jobs`) })}>
+                  onClick={() => navigate({ href: (`/dashboard/production/processing/${order.id}/jobs`) })}>
                   View All Job Cards
                 </Button>
                 <Button size="sm"
-                  onClick={() => navigate({ href: dynTo(`/dashboard/production/processing/${order.id}/jobs/new`) })}>
+                  onClick={() => navigate({ href: (`/dashboard/production/processing/${order.id}/jobs/new`) })}>
                   <PlusIcon className="size-4 mr-1" />
                   Add Job Card
                 </Button>
@@ -466,7 +464,7 @@ function ProductionOrderDetailPage() {
                   {order.job_cards.length} job card{order.job_cards.length !== 1 ? "s" : ""} across {order.processes.length} process{order.processes.length !== 1 ? "es" : ""}.
                 </p>
                 <p className="text-xs text-muted-foreground mt-1">
-                  <Link to={dynTo(`/dashboard/production/processing/${order.id}/jobs`)} className="text-primary hover:underline">
+                  <Link to="/dashboard/production/processing/$id/jobs" params={{ id: String(order.id) }} className="text-primary hover:underline">
                     View details &rarr;
                   </Link>
                 </p>

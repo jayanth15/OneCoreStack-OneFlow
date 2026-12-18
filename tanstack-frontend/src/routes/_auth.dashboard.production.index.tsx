@@ -8,8 +8,6 @@ export const Route = createFileRoute("/_auth/dashboard/production/")({
   component: ProductionPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 const SECTIONS = [
   {
@@ -62,7 +60,7 @@ function ProductionPage() {
         {visibleSections.map((s) => (
           <button
             key={s.href}
-            onClick={() => navigate({ href: dynTo(s.href) })}
+            onClick={() => navigate({ href: (s.href) })}
             className="w-full text-left rounded-xl border bg-card p-5 flex items-start gap-4 hover:bg-muted/40 transition-colors group"
           >
             <div className={`p-2.5 rounded-lg shrink-0 ${s.color}`}>

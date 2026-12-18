@@ -13,8 +13,6 @@ export const Route = createFileRoute("/_auth/dashboard/admin/users/new")({
   component: NewUserPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 interface DeptRef {
   id: number
@@ -264,7 +262,7 @@ function NewUserPage() {
             {allDepts.length === 0 ? (
               <p className="text-sm text-muted-foreground py-2">
                 No departments available.{" "}
-                <Link to={dynTo("/dashboard/admin/departments/new")} className="underline underline-offset-2">
+                <Link to={("/dashboard/admin/departments/new")} className="underline underline-offset-2">
                   Create one first.
                 </Link>
               </p>

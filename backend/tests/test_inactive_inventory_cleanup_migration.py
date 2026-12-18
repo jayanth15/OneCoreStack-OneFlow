@@ -66,7 +66,8 @@ def test_cleanup_migration_never_changes_active_quantities(tmp_path, monkeypatch
         assert session.get(AttachmentItem, 2).qty == 0
         assert session.get(WeederItem, 1).qty == 41
         assert session.get(WeederItem, 2).qty == 0
-        assert session.get(SpareItem, active_spare_id).recorded_qty == 47
+        # Migration 0021 re-syncs active variant-based spares to their variant sum (59).
+        assert session.get(SpareItem, active_spare_id).recorded_qty == 59
         assert session.get(SpareItem, inactive_spare_id).recorded_qty == 0
         variants = list(session.exec(select(SpareItemVariant).order_by(SpareItemVariant.id)).all())
         assert variants[0].qty == 59

@@ -32,8 +32,6 @@ export const Route = createFileRoute("/_auth/dashboard/admin/bom/")({
   component: BomPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 function BomPage() {
   const navigate = Route.useNavigate()
@@ -98,11 +96,11 @@ function BomPage() {
         title="Bill of Materials (BOM)"
         description="Define which raw materials are needed per unit of each product."
         breadcrumbs={[
-          { label: "Admin", href: dynTo("/dashboard/admin/users") },
+          { label: "Admin", href: ("/dashboard/admin/users") },
           { label: "Bill of Materials" },
         ]}
         actions={
-          <Button size="sm" onClick={() => navigate({ href: dynTo("/dashboard/admin/bom/new") })}>
+          <Button size="sm" onClick={() => navigate({ href: ("/dashboard/admin/bom/new") })}>
             <PlusIcon className="size-4 mr-1" />
             Add BOM Line
           </Button>
@@ -169,7 +167,7 @@ function BomPage() {
                         </div>
                         <div className="inline-flex gap-1 shrink-0">
                           <Button variant="ghost" size="icon" className="size-7"
-                            onClick={() => navigate({ href: dynTo(`/dashboard/admin/bom/${line.id}/edit`) })}>
+                            onClick={() => navigate({ href: (`/dashboard/admin/bom/${line.id}/edit`) })}>
                             <Pencil className="size-3.5" />
                           </Button>
                           <Button variant="ghost" size="icon" className="size-7 text-destructive hover:text-destructive"
@@ -229,7 +227,7 @@ function BomPage() {
                         <td className="px-4 py-2.5 text-right">
                           <div className="inline-flex gap-1">
                             <Button variant="ghost" size="icon" className="size-7"
-                              onClick={() => navigate({ href: dynTo(`/dashboard/admin/bom/${line.id}/edit`) })}
+                              onClick={() => navigate({ href: (`/dashboard/admin/bom/${line.id}/edit`) })}
                             >
                               <Pencil className="size-3.5" />
                             </Button>

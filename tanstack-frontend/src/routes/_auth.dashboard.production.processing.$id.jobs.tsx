@@ -14,8 +14,6 @@ export const Route = createFileRoute("/_auth/dashboard/production/processing/$id
   component: JobCardsListPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -146,11 +144,11 @@ function JobCardsListPage() {
         breadcrumbs={[
           { label: "Production", href: "/dashboard/production" },
           { label: "Processing", href: "/dashboard/production/processing" },
-          { label: loading ? "Loading…" : order?.order_number ?? "Not found", href: dynTo(`/dashboard/production/processing/${id}`) },
+          { label: loading ? "Loading…" : order?.order_number ?? "Not found", href: (`/dashboard/production/processing/${id}`) },
           { label: "Job Cards" },
         ]}
         actions={
-          <Link to={dynTo(`/dashboard/production/processing/${id}`)}
+          <Link to="/dashboard/production/processing/$id" params={{ id }}
             className="p-1.5 rounded-md hover:bg-muted transition-colors" aria-label="Back">
             <ArrowLeft className="size-4" />
           </Link>
@@ -174,7 +172,7 @@ function JobCardsListPage() {
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold">Process Steps & Job Cards</h2>
               <Button size="sm"
-                onClick={() => navigate({ href: dynTo(`/dashboard/production/processing/${order.id}/jobs/new`) })}>
+                onClick={() => navigate({ href: (`/dashboard/production/processing/${order.id}/jobs/new`) })}>
                 <PlusIcon className="size-4 mr-1" />
                 Add Job Card
               </Button>
@@ -258,7 +256,7 @@ function JobCardsListPage() {
                         </div>
                         <Button variant="ghost" size="sm" className="h-7 text-xs shrink-0"
                           onClick={() =>
-                            navigate({ href: dynTo(`/dashboard/production/processing/${order.id}/jobs/new?process=${encodeURIComponent(process.name)}`) })
+                            navigate({ href: (`/dashboard/production/processing/${order.id}/jobs/new?process=${encodeURIComponent(process.name)}`) })
                           }>
                           <PlusIcon className="size-3 mr-1" />
                           Add Card
@@ -325,7 +323,7 @@ function JobCardsListPage() {
                                   </TableCell>
                                   <TableCell className="text-right">
                                     <Button variant="ghost" size="icon" className="size-7"
-                                      onClick={() => navigate({ href: dynTo(`/dashboard/production/processing/${order.id}/jobs/${jc.id}/edit`) })}
+                                      onClick={() => navigate({ href: (`/dashboard/production/processing/${order.id}/jobs/${jc.id}/edit`) })}
                                       title="Edit">
                                       <Pencil className="size-3" />
                                     </Button>
@@ -377,7 +375,7 @@ function JobCardsListPage() {
                               </TableCell>
                               <TableCell className="text-right">
                                 <Button variant="ghost" size="icon" className="size-7"
-                                  onClick={() => navigate({ href: dynTo(`/dashboard/production/processing/${order.id}/jobs/${jc.id}/edit`) })}
+                                  onClick={() => navigate({ href: (`/dashboard/production/processing/${order.id}/jobs/${jc.id}/edit`) })}
                                   title="Edit">
                                   <Pencil className="size-3" />
                                 </Button>

@@ -1,21 +1,90 @@
-# TanStack Start + shadcn/ui
+# OneFlow — Frontend (TanStack Start)
 
-This is a template for a new TanStack Start project with React, TypeScript, and shadcn/ui.
+This is the active OneFlow web client: **TanStack Start** (TanStack Router file-based routes + TanStack Query) on **React 19**, **Vite 8**, **TypeScript**, **Tailwind CSS v4**, and shadcn-style components built on `@base-ui/react`. It is a PWA and proxies `/api/*` to the FastAPI backend.
 
-## Adding components
+Requires **Node.js 22** (`engines: >=22 <23`).
 
-To add components to your app, run the following command:
+## Scripts
 
-```bash
-npx shadcn@latest add button
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Vite dev server on `:3000`, proxies `/api` → `BACKEND_URL` (default `http://localhost:8000`) |
+| `npm run build` | `vite build` (client + SSR server bundle) + `node scripts/build-sw.mjs` (Workbox service worker) |
+| `npm start` | Production Node server (`node server.mjs`) on `process.env.PORT` (default 3000) |
+| `npm test` | Vitest suite (unit, hook, API/auth, and production proxy tests) |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint (TanStack config + react-hooks) |
+
+## Environment
+
+| Variable | Default | Used by |
+|---|---|---|
+| `PORT` | `3000` | `server.mjs` / dev server |
+| `BACKEND_URL` | `http://localhost:8000` | Vite dev proxy (`vite.config.ts`) and `server.mjs` `/api` proxy |
+| `MAX_REQUEST_BYTES` | `52428800` (50 MiB) | `server.mjs` request body limit (returns `413`) |
+| `PROXY_TIMEOUT_MS` | `60000` | `server.mjs` upstream connect/headers/idle timeout (returns `504`) |
+
+No build-time `.env.local` is required — the backend URL is resolved at runtime.
+
+## Production server (`server.mjs`)
+
+- `GET /health` → `200 {"status":"ok","app":"OneFlow"}` (used by Docker `HEALTHCHECK`).
+- `/api/*` → buffered request (with size cap) forwarded to `BACKEND_URL` with `x-forwarded-for/proto/host`; responses stream back preserving `content-length` and `set-cookie`; compressed upstream responses are buffered/decoded safely; timeouts return `504`, unreachable backend `502`, oversized upload `413`.
+- Static files from `dist/client` (hashed assets immutable; HTML, `sw.js`, manifests `no-cache`); path traversal blocked.
+- Everything else → SSR fetch handler (`dist/server/server.js`). `SIGTERM`/`SIGINT` shut down gracefully.
+
+`Dockerfile` builds in `node:22-bookworm-slim` and runs `node server.mjs` with a healthcheck.
+
+## Auth
+
+- `src/lib/auth.ts`: access token in `sessionStorage` (`oneflow_access_token`), refresh token in HttpOnly cookie (`credentials: include`), `apiLogin` / `apiLogout`.
+- `src/lib/api.ts`: `apiFetch` attaches Bearer token; on `401` performs a **single-flight** `POST /api/v1/auth/refresh` (refresh tokens rotate, so concurrent refreshes would log the user out), retries once, otherwise clears session and redirects to `/login`. `apiFetchJson` surfaces FastAPI `detail` (string or validation array) as an `Error`.
+- `src/lib/user.ts`: cached user snapshot in `sessionStorage` (`oneflow_user`) and permission helpers (`canAccessInventory`, `canEditInventory`, `canRequestFromDept`, `canRequestInventory`, role checks); refreshed via `/api/v1/auth/me`.
+- `_auth` layout guards authenticated routes (`beforeLoad` + `AuthGuard` for SSR hydration).
+
+## Query-key contract
+
+API queries use the **full request URL as `queryKey[0]`**:
+
+```ts
+useQuery({ queryKey: ["/api/v1/inventory?item_type=raw_material&page=1"] })
+useQuery({ queryKey: ["/api/v1/requests", init] }) // optional RequestInit as second entry
 ```
 
-This will place the ui components in the `components` directory.
+- `defaultQueryFn` (`src/lib/query-client.ts`) calls `apiFetchJson(url, { ...init, signal })`.
+- Default options: `staleTime: 30s`, `gcTime: 5min`, `retry: 1`, `refetchOnWindowFocus: false`.
+- `createQueryClient()` wraps `invalidateQueries` so URL keys act as **resource prefixes** with path/query boundaries (`apiQueryMatchesPrefix`): invalidating `["/api/v1/requests"]` invalidates lists, query-string variants, and detail URLs, but not `/api/v1/requests-archive`. Inventory roots (`inventory`, `spares`, `consumables`, `attachments`, `weeders`) also invalidate `/api/v1/dashboard`.
+- Covered by `src/lib/query-client.test.ts`; keep this contract if adding mutations/queries.
+- Data fetching is client-side (`useQuery`/`useMutation` in components; no route `loader`s). URL state uses Zod `validateSearch`.
 
-## Using components
+## Live counts / polling
 
-To use the components in your app, import them as follows:
+`src/hooks/use-live-updates.ts` centralizes shared counters (`inbox-count`, `notifications/unread-count`, notifications list) with `refetchInterval: 30s`, `refetchIntervalInBackground: false`, and `refetchOnWindowFocus: true`. Layout components subscribe to the same query keys so concurrent mounts dedupe to one request. `useLiveQueryRefresh()` is mounted once in `_auth.tsx` and refreshes on `notifications-updated`, `focus`, and `visibilitychange`.
 
-```tsx
-import { Button } from "@/components/ui/button";
-```
+## Directory map
+
+- `src/routes/` — flat TanStack Router file routes (`_auth.dashboard.<path>.tsx`; `$id`, `.index`, `.new`, `.edit`; trailing `_` breaks out of nesting, e.g. `...$id.jobs_.new.tsx`). `routeTree.gen.ts` is generated by the router Vite plugin — never edit by hand.
+- `src/components/layout/` — sidebar, bottom nav, top bar, auth guard, PWA register.
+- `src/components/{dispatch,gate-passes,inventory,requests,production}/` — extracted feature forms/dialogs.
+- `src/components/ui/` — shadcn/Base UI primitives and `AppToaster`.
+- `src/lib/` — `api`, `auth`, `user`, `requests`, `request-ui`, `receipts`, `print-report`, `toast`, `query-client`, `utils`, `theme`.
+- `src/hooks/` — `use-debounced-search`, `use-pwa-install`, `use-live-updates`.
+- `public/` — logo and icons (runtime manifest is generated from `vite.config.ts`). `https-proxy.js` is the optional LAN HTTPS reverse proxy for standalone PWA installs (certificates in `certs/`, generated by root setup scripts).
+- `server.test.mjs` — integration tests for `server.mjs` (health, proxy multipart/cookies/binary/timeouts/limits, static/traversal/SSR).
+
+## Testing
+
+`npm test` runs Vitest (`8 files / 34 tests`):
+- `src/lib/query-client.test.ts` — URL-key prefix matching/invalidation
+- `src/lib/api.test.ts` — auth refresh single-flight, 401 redirect, error parsing
+- `src/lib/user.test.ts` — permission helpers
+- `src/lib/requests.test.ts` — requests API URL/payload building
+- `src/lib/request-ui.test.ts` — tab normalization and request direction helpers
+- `src/hooks/use-debounced-search.test.tsx` — debounce/reset/stale-response handling
+- `src/components/dispatch/dispatch-form.test.tsx` — dispatch defaults, admin-only cancel option, transport select/manual add
+- `server.test.mjs` — production server `/health`, proxy (multipart, cookies, binary streaming, 413/502/504, forwarded headers), static files/traversal, SSR fallback
+
+## Error handling & accessibility
+
+- Call `notifyError(message)` from `@/lib/toast` for error toasts; `AppToaster` renders accessible `role="alert"` toasts (`window.alert` is shimmed as a safety net for legacy callers).
+- Popovers/drawers support `Escape` to close, return focus to the trigger, and expose `aria-expanded`/`aria-controls`/dialog roles. Prefer existing `components/ui` dialog/menu primitives for new overlays.

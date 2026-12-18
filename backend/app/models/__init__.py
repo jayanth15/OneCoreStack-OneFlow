@@ -44,6 +44,7 @@ from app.models.request_history import RequestHistory  # noqa: F401
 from app.models.request_item import RequestItem  # noqa: F401
 from app.models.notification import Notification  # noqa: F401
 from app.models.dispatch import Dispatch  # noqa: F401
+from app.models.transport_option import TransportOption  # noqa: F401
 from app.models.dispatch_item import DispatchItem  # noqa: F401
 from app.models.dispatch_history import DispatchHistory  # noqa: F401
 from app.models.gate_pass import GatePass  # noqa: F401

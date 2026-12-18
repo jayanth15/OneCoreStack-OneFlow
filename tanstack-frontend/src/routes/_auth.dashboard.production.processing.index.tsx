@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { notifyError } from "@/lib/toast"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { z } from "zod"
@@ -28,8 +29,6 @@ export const Route = createFileRoute("/_auth/dashboard/production/processing/")(
   component: ProductionOrdersPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -151,7 +150,7 @@ function ProductionOrdersPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/v1/production"] })
     },
     onError: (e: unknown) => {
-      alert(e instanceof Error ? e.message : "Delete failed")
+      notifyError(e instanceof Error ? e.message : "Delete failed")
     },
   })
 
@@ -249,7 +248,7 @@ function ProductionOrdersPage() {
             </div>
           ) : orders.map((o) => (
             <div key={o.id}
-              onClick={() => navigate({ href: dynTo(`/dashboard/production/processing/${o.id}`) })}
+              onClick={() => navigate({ href: (`/dashboard/production/processing/${o.id}`) })}
               className="rounded-lg border p-4 space-y-2.5 cursor-pointer active:bg-muted/30">
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
@@ -282,7 +281,7 @@ function ProductionOrdersPage() {
               </div>
               <div className="flex justify-end gap-1 pt-1 border-t" onClick={(e) => e.stopPropagation()}>
                 <Button variant="ghost" size="icon" className="size-8"
-                  onClick={() => navigate({ href: dynTo(`/dashboard/production/processing/${o.id}`) })} title="View">
+                  onClick={() => navigate({ href: (`/dashboard/production/processing/${o.id}`) })} title="View">
                   <Eye className="size-3.5" />
                 </Button>
                 {admin && (
@@ -333,7 +332,7 @@ function ProductionOrdersPage() {
                   </tr>
                 ) : orders.map((o) => (
                   <tr key={o.id}
-                    onClick={() => navigate({ href: dynTo(`/dashboard/production/processing/${o.id}`) })}
+                    onClick={() => navigate({ href: (`/dashboard/production/processing/${o.id}`) })}
                     className="border-b last:border-0 hover:bg-muted/30 transition-colors cursor-pointer">
                     <td className="px-4 py-3 font-mono text-xs font-medium">{o.order_number}</td>
                     <td className="px-4 py-3">
@@ -367,7 +366,7 @@ function ProductionOrdersPage() {
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex gap-1" onClick={(e) => e.stopPropagation()}>
                         <Button variant="ghost" size="icon" className="size-8"
-                          onClick={() => navigate({ href: dynTo(`/dashboard/production/processing/${o.id}`) })} title="View">
+                          onClick={() => navigate({ href: (`/dashboard/production/processing/${o.id}`) })} title="View">
                           <Eye className="size-3.5" />
                         </Button>
                         {admin && (

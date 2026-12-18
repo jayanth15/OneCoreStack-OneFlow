@@ -21,7 +21,10 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { getCurrentUser, refreshCurrentUser } from "@/lib/user"
-import { apiFetchJson } from "@/lib/api"
+import {
+  useInboxCount,
+  useUnreadNotificationCount,
+} from "@/hooks/use-live-updates"
 
 interface NavItem {
   label: string
@@ -59,8 +62,10 @@ export function DesktopSidebar() {
   const [dispatchAccess, setDispatchAccess] = useState(false)
   const [gatePassAccess, setGatePassAccess] = useState(false)
   const [purchaseAccess, setPurchaseAccess] = useState(false)
-  const [notifCount, setNotifCount] = useState(0)
-  const [requestCount, setRequestCount] = useState(0)
+  const { data: inboxCount } = useInboxCount()
+  const { data: unreadCount } = useUnreadNotificationCount()
+  const notifCount = unreadCount?.count ?? 0
+  const requestCount = inboxCount?.count ?? 0
 
   const applyUserRef = useRef<(user: ReturnType<typeof getCurrentUser>) => void>(() => {})
   useEffect(() => {
@@ -86,28 +91,6 @@ export function DesktopSidebar() {
     return () => window.removeEventListener("focus", onFocus)
   }, [])
 
-  useEffect(() => {
-    async function fetchCounts() {
-      try {
-        const [notif, reqs] = await Promise.all([
-          apiFetchJson<{ count: number }>("/api/v1/notifications/unread-count"),
-          apiFetchJson<{ count: number }>("/api/v1/requests/inbox-count"),
-        ])
-        setNotifCount(notif.count)
-        setRequestCount(reqs.count ?? 0)
-      } catch {
-        /* ignore */
-      }
-    }
-    fetchCounts()
-    const interval = setInterval(fetchCounts, 30_000)
-    window.addEventListener("notifications-updated", fetchCounts)
-    return () => {
-      clearInterval(interval)
-      window.removeEventListener("notifications-updated", fetchCounts)
-    }
-  }, [])
-
   function isActive(href: string) {
     if (href === "/dashboard") return pathname === "/dashboard"
     return pathname.startsWith(href)
@@ -121,7 +104,7 @@ export function DesktopSidebar() {
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label="Main navigation">
         {/* Core */}
         <div>
           <p className="px-2 mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">

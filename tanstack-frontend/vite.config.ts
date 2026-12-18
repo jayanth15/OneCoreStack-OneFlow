@@ -51,7 +51,7 @@ const config = defineConfig({
   server: {
     port: 3000,
     proxy: {
-      // Mirror of the Next.js rewrite in frontend/next.config.ts
+      // Same contract as production server.mjs: proxy /api to FastAPI.
       "/api": {
         target: BACKEND_URL,
         changeOrigin: true,

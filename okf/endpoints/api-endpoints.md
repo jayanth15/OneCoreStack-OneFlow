@@ -45,7 +45,7 @@ All routes are registered in `backend/app/main.py` under the `/api/v1/` prefix.
 | `suppliers.py` | `/api/v1/suppliers` | Supplier CRUD, jobs, materials |
 | `purchase_orders.py` | `/api/v1/purchase-orders` | PO CRUD, linking to purchase requests |
 | `grn.py` | `/api/v1/grn` | GRN CRUD, stock filling, inspection |
-| `dispatch.py` | `/api/v1/dispatch` | Dispatch CRUD |
+| `dispatch.py` | `/api/v1/dispatch` | Dispatch CRUD; `GET/POST /transport-options` for transport picker; admin-only cancel/delete (`status=cancelled` / `DELETE`) |
 | `gate_passes.py` | `/api/v1/gate-passes` | Gate pass CRUD |
 
 ## Unified Requests
@@ -53,8 +53,8 @@ All routes are registered in `backend/app/main.py` under the `/api/v1/` prefix.
 | Router | Prefix | Purpose |
 |---|---|---|
 | `requests.py` | `/api/v1/requests` | Unified requests — create, list, detail, review, accept, set_status, deliver, acknowledge, history, inbox |
-| `purchase_requests.py` | `/api/v1/purchase-requests` | Legacy shim wrapping unified requests |
-| `marketing_requests.py` | `/api/v1/marketing-requests` | Legacy shim for customer dispatch requests |
+| `purchase_requests.py` | `/api/v1/purchase-requests` | Deprecated legacy shim wrapping unified requests (`LEGACY_REQUEST_SHIMS_ENABLED`) |
+| `marketing_requests.py` | `/api/v1/marketing-requests` | Deprecated legacy shim for customer dispatch requests (`LEGACY_REQUEST_SHIMS_ENABLED`) |
 | `receipts.py` | `/api/v1/receipts` | Receipt CRUD, signoff, dispute |
 
 ## Supporting

@@ -17,8 +17,6 @@ export const Route = createFileRoute("/_auth/dashboard/")({
   component: DashboardPage,
 })
 
-// Widens a literal path to `string` for routes not yet registered in the tree.
-const dynTo = (s: string) => s
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -396,7 +394,7 @@ function DashboardPage() {
             {invCards.map((c) => (
               <Link
                 key={c.id}
-                to={dynTo(c.href)}
+                to={(c.href)}
                 className="group rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5"
               >
                 <div className="flex items-center gap-2 mb-3">
@@ -444,7 +442,7 @@ function DashboardPage() {
             {actionItems.map((a) => (
               <Link
                 key={a.id}
-                to={dynTo(a.href)}
+                to={(a.href)}
                 className={cn(
                   "group relative rounded-xl border bg-card p-4 shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 ring-1 ring-transparent",
                   a.ring
@@ -482,7 +480,7 @@ function DashboardPage() {
             <SectionTitle
               right={
                 pendingCount > 0 ? (
-                  <Link to={dynTo("/dashboard/requests")} className="text-xs text-primary hover:underline">
+                  <Link to={("/dashboard/requests")} className="text-xs text-primary hover:underline">
                     View all {pendingCount} →
                   </Link>
                 ) : undefined
@@ -506,7 +504,8 @@ function DashboardPage() {
                 {awaitingApproval.map((r) => (
                   <Link
                     key={r.id}
-                    to={dynTo(`/dashboard/requests?highlight=${r.id}`)}
+                    to="/dashboard/requests"
+                    search={{ highlight: r.id }}
                     className="flex items-center gap-3 rounded-lg border px-3 py-2.5 hover:bg-muted/40 transition-colors"
                   >
                     <span className="font-mono text-xs font-medium text-primary shrink-0">{r.sn_no}</span>
@@ -582,7 +581,7 @@ function DashboardPage() {
             <div className="rounded-xl border bg-card shadow-sm p-5">
               <SectionTitle
                 right={
-                  <Link to={dynTo("/dashboard/schedule")} className="text-xs text-primary hover:underline">
+                  <Link to={("/dashboard/schedule")} className="text-xs text-primary hover:underline">
                     Open Schedule →
                   </Link>
                 }
@@ -605,7 +604,7 @@ function DashboardPage() {
                   {upcomingDeliveries.map((s) => (
                     <Link
                       key={s.id}
-                      to={dynTo(`/dashboard/schedule/${s.id}/edit`)}
+                      to="/dashboard/schedule/$id/edit" params={{ id: String(s.id) }}
                       className="flex items-center gap-3 rounded-lg border px-3 py-2.5 hover:bg-muted/40 transition-colors"
                     >
                       <span className="flex flex-col items-center justify-center size-10 rounded-lg bg-muted/60 shrink-0">

@@ -6,7 +6,7 @@
 #   2. Generates a server cert signed by that CA (trusted by devices that install the CA)
 #   3. Copies the CA cert to public/ so phones can download and trust it
 #   4. Starts the FastAPI backend (port 8000)
-#   5. Starts the Next.js frontend (port 3000)
+#   5. Builds and starts the TanStack Start frontend (port 3000)
 #   6. Starts the HTTPS proxy  (port 443 → 3000)
 #
 # Port 443 needs root — the script will sudo only the proxy process.
@@ -15,7 +15,7 @@ set -e
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 BACKEND="$ROOT/backend"
-FRONTEND="$ROOT/frontend"
+FRONTEND="$ROOT/tanstack-frontend"
 CERTS="$FRONTEND/certs"
 LOGS="$ROOT/logs"
 PID_FILE="$ROOT/.oneflow.pids"
@@ -121,12 +121,10 @@ fi
 cp "$CA_CERT" "$FRONTEND/public/oneflow-ca.crt"
 ok "CA cert copied to public/oneflow-ca.crt (downloadable by devices)"
 
-# ── Rebuild frontend with HTTPS env ───────────────────────────────────────
+# ── Rebuild frontend ────────────────────────────────────────────────────────
 echo ""
-echo "Refreshing .env.local (HTTPS URL)..."
-cd "$FRONTEND"
-node scripts/detect-backend.js
 echo "Building frontend..."
+cd "$FRONTEND"
 npm run build --silent
 ok "Frontend built."
 
@@ -144,12 +142,12 @@ ok "Backend PID: $BACKEND_PID"
 # ── Start frontend ────────────────────────────────────────────────────────
 echo "Starting frontend (port 3000)..."
 cd "$FRONTEND"
-nohup node node_modules/next/dist/bin/next start --port 3000 \
+BACKEND_URL="http://127.0.0.1:8000" PORT=3000 nohup node server.mjs \
   > "$LOGS/frontend.log" 2> "$LOGS/frontend-error.log" &
 FRONTEND_PID=$!
 ok "Frontend PID: $FRONTEND_PID"
 
-# Wait briefly for Next.js to come up before proxy starts
+# Wait briefly for the frontend server to come up before proxy starts
 sleep 3
 
 # ── Set up iptables redirect: 443 → 4443 (one sudo call, no root process needed) ─

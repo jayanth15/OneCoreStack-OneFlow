@@ -168,7 +168,7 @@ def test_repair_rebuilds_legacy_receipt_for_current_orm_inserts(tmp_path, monkey
     }.issubset(indexes)
     assert "ix_receipt_sn_no" not in indexes
     assert migrated == ("RCPT-2026-0001", 7, "signed_off")
-    assert revision == "0020"
+    assert revision == "0022"
 
     with Session(engine) as session:
         session.add(Receipt(receipt_number="RCP-2026-0002", request_id=8))
@@ -256,7 +256,7 @@ def test_repair_removes_required_legacy_inventory_unit_for_current_orm_inserts(
     assert "weight_unit" not in columns
     assert {"unit_id", "weight_unit_id"}.issubset(columns)
     assert legacy == (37.5, "pcs", "kg")
-    assert revision == "0020"
+    assert revision == "0022"
 
     with Session(engine) as session:
         session.add(InventoryItem(

@@ -13,7 +13,7 @@ REM ── Resolve paths ──────────────────�
 set "ROOT=%~dp0"
 set "ROOT=%ROOT:~0,-1%"
 set "BACKEND=%ROOT%\backend"
-set "FRONTEND=%ROOT%\frontend"
+set "FRONTEND=%ROOT%\tanstack-frontend"
 set "TOOLS=%ROOT%\tools"
 set "LOGS=%ROOT%\logs"
 set "NSSM=%TOOLS%\nssm.exe"
@@ -27,11 +27,6 @@ if not exist "%NSSM%" (
 
 REM ── Create log directory ──────────────────────────────────────
 if not exist "%LOGS%" mkdir "%LOGS%"
-
-REM ── Refresh .env.local with current machine IP ────────────────
-echo Refreshing backend URL...
-cd /d "%FRONTEND%"
-node scripts\detect-backend.js >nul 2>&1
 
 REM ── Resolve full paths to python.exe and node.exe ─────────────
 set "PYTHON=%BACKEND%\venv\Scripts\python.exe"
@@ -100,8 +95,9 @@ REM ═════════════════════════�
 if errorlevel 1 (
     echo [Frontend] Installing service...
     "%NSSM%" install OneFlow-Frontend "!NODE!"
-    "%NSSM%" set OneFlow-Frontend AppParameters "node_modules\next\dist\bin\next start --port 3000"
+    "%NSSM%" set OneFlow-Frontend AppParameters "server.mjs"
     "%NSSM%" set OneFlow-Frontend AppDirectory   "%FRONTEND%"
+    "%NSSM%" set OneFlow-Frontend AppEnvironmentExtra "PORT=3000 BACKEND_URL=http://127.0.0.1:8000"
     "%NSSM%" set OneFlow-Frontend AppStdout      "%LOGS%\frontend.log"
     "%NSSM%" set OneFlow-Frontend AppStderr      "%LOGS%\frontend-error.log"
     "%NSSM%" set OneFlow-Frontend AppStdoutCreationDisposition 4
@@ -109,9 +105,17 @@ if errorlevel 1 (
     "%NSSM%" set OneFlow-Frontend AppRestartDelay 5000
     "%NSSM%" set OneFlow-Frontend Start SERVICE_AUTO_START
     "%NSSM%" set OneFlow-Frontend DisplayName "OneFlow Frontend"
-    "%NSSM%" set OneFlow-Frontend Description  "OneFlow ERP - Next.js frontend"
+    "%NSSM%" set OneFlow-Frontend Description  "OneFlow ERP - TanStack Start frontend"
     echo [OK] Frontend service installed.
 )
+
+REM Always refresh existing service paths for moved/replaced app folders.
+"%NSSM%" set OneFlow-Frontend Application       "!NODE!" >nul
+"%NSSM%" set OneFlow-Frontend AppParameters     "server.mjs" >nul
+"%NSSM%" set OneFlow-Frontend AppDirectory      "%FRONTEND%" >nul
+"%NSSM%" set OneFlow-Frontend AppEnvironmentExtra "PORT=3000 BACKEND_URL=http://127.0.0.1:8000" >nul
+"%NSSM%" set OneFlow-Frontend AppStdout         "%LOGS%\frontend.log" >nul
+"%NSSM%" set OneFlow-Frontend AppStderr         "%LOGS%\frontend-error.log" >nul
 
 "%NSSM%" start OneFlow-Frontend >nul 2>&1
 if errorlevel 1 (
@@ -120,7 +124,7 @@ if errorlevel 1 (
 echo [OK] Frontend service started.
 
 REM ════════════════════════════════════════════════════════════
-REM  HTTPS PROXY SERVICE  (port 443 → Next.js port 3000)
+REM  HTTPS PROXY SERVICE  (port 443 → frontend port 3000)
 REM ════════════════════════════════════════════════════════════
 if not exist "%FRONTEND%\certs\oneflow.pfx" (
     echo [WARN] HTTPS certificate not found - skipping HTTPS proxy.
@@ -141,7 +145,7 @@ if errorlevel 1 (
     "%NSSM%" set OneFlow-HTTPS AppRestartDelay 3000
     "%NSSM%" set OneFlow-HTTPS Start           SERVICE_AUTO_START
     "%NSSM%" set OneFlow-HTTPS DisplayName     "OneFlow HTTPS Proxy"
-    "%NSSM%" set OneFlow-HTTPS Description     "OneFlow ERP - HTTPS proxy (port 443 → Next.js)"
+    "%NSSM%" set OneFlow-HTTPS Description     "OneFlow ERP - HTTPS proxy (port 443 → frontend)"
     echo [OK] HTTPS proxy service installed.
 )
 

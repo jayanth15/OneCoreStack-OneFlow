@@ -1,6 +1,8 @@
-"""Shim router for /api/v1/marketing-requests.
+"""Shim router for /api/v1/marketing-requests (deprecated).
 
-Delegates to the unified /api/v1/requests router.
+Delegates to the unified /api/v1/requests router. Can be disabled with
+``LEGACY_REQUEST_SHIMS_ENABLED=false`` and is scheduled for removal once
+clients migrate to /api/v1/requests.
 """
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session

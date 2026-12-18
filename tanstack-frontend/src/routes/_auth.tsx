@@ -3,6 +3,7 @@ import { AuthGuard } from "@/components/layout/auth-guard"
 import { DesktopSidebar } from "@/components/layout/desktop-sidebar"
 import { BottomNav } from "@/components/layout/bottom-nav"
 import { TopBar } from "@/components/layout/top-bar"
+import { useLiveQueryRefresh } from "@/hooks/use-live-updates"
 import { isAuthenticated } from "@/lib/auth"
 
 export const Route = createFileRoute("/_auth")({
@@ -18,6 +19,7 @@ export const Route = createFileRoute("/_auth")({
 })
 
 function DashboardLayout() {
+  useLiveQueryRefresh()
   return (
     <AuthGuard>
       <div className="flex h-dvh bg-background">
