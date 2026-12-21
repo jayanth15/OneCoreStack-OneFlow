@@ -26,6 +26,7 @@ export interface Dispatch {
   party_type: string
   vendor_name: string | null
   supplier_name: string | null
+  customer_name: string | null
   schedule_id: number | null
   schedule_number: string | null
   receipt_id: number | null
@@ -58,6 +59,7 @@ export interface DispatchFormState {
   party_type: "vendor" | "supplier"
   vendor_name: string
   supplier_name: string
+  customer_name: string
   items: DispatchItemForm[]
   dispatch_date: string
   vehicle_number: string
@@ -255,7 +257,7 @@ export function blankDispatchItem(): DispatchItemForm {
 export function BLANK_FORM(): DispatchFormState {
   return {
     party_type: "vendor",
-    vendor_name: "", supplier_name: "",
+    vendor_name: "", supplier_name: "", customer_name: "",
     items: [blankDispatchItem()],
     dispatch_date: "",
     vehicle_number: "", driver_name: "", bill_no: "", transport: "", notes: "", status: "pending",
@@ -416,6 +418,17 @@ export function DispatchForm({
           </select>
         </div>
       )}
+
+      <div className="space-y-1.5">
+        <Label htmlFor="d-customer-name">Customer Name</Label>
+        <Input
+          id="d-customer-name"
+          placeholder="Enter customer name"
+          value={form.customer_name}
+          onChange={(e) => onChange({ ...form, customer_name: e.target.value })}
+          disabled={saving}
+        />
+      </div>
 
       {/* Items list */}
       <div className="space-y-2">
@@ -727,6 +740,7 @@ export function DispatchInvCombobox({ invType, value, disabled, onSelect }: {
         <Input
           className="pl-8"
           placeholder="Search items…"
+          title={query}
           value={query}
           disabled={disabled}
           onFocus={() => { setOpen(true); doSearch(query) }}
@@ -737,13 +751,14 @@ export function DispatchInvCombobox({ invType, value, disabled, onSelect }: {
         )}
       </div>
       {open && results.length > 0 && (
-        <div className="absolute z-[200] w-full rounded-md border bg-popover shadow-lg mt-1 max-h-48 overflow-y-auto">
+        <div className="absolute z-[200] left-0 w-max min-w-full max-w-[min(40rem,85vw)] rounded-md border bg-popover shadow-lg mt-1 max-h-56 overflow-y-auto">
           {results.map(item => (
             <button key={item.id} type="button"
-              className="w-full text-left px-3 py-2 text-sm hover:bg-muted flex items-center gap-2"
+              title={item.name}
+              className="w-full text-left px-3 py-2 text-sm hover:bg-muted flex items-start gap-2"
               onMouseDown={() => { onSelect(item.name, item.id); setQuery(item.name); setOpen(false) }}>
-              <span className="flex-1 truncate">{item.name}</span>
-              {item.code && <span className="text-xs text-muted-foreground shrink-0">{item.code}</span>}
+              <span className="flex-1 min-w-0 whitespace-normal break-words leading-snug">{item.name}</span>
+              {item.code && <span className="text-xs text-muted-foreground shrink-0 mt-0.5">{item.code}</span>}
             </button>
           ))}
         </div>

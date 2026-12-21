@@ -20,6 +20,8 @@ class Dispatch(SQLModel, table=True):
 
     # Party type to distinguish vendor vs supplier dispatch
     party_type: str = Field(default="vendor")               # vendor | supplier
+    # Free-text customer name manually entered on dispatch create/edit
+    customer_name: Optional[str] = None
 
     # Optional schedule reference
     schedule_id: Optional[int] = Field(default=None)

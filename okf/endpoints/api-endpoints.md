@@ -45,7 +45,7 @@ All routes are registered in `backend/app/main.py` under the `/api/v1/` prefix.
 | `suppliers.py` | `/api/v1/suppliers` | Supplier CRUD, jobs, materials |
 | `purchase_orders.py` | `/api/v1/purchase-orders` | PO CRUD, linking to purchase requests |
 | `grn.py` | `/api/v1/grn` | GRN CRUD, stock filling, inspection |
-| `dispatch.py` | `/api/v1/dispatch` | Dispatch CRUD; `GET/POST /transport-options` for transport picker; admin-only cancel/delete (`status=cancelled` / `DELETE`) |
+| `dispatch.py` | `/api/v1/dispatch` | Dispatch CRUD (incl. manual `customer_name`, `bill_no`, `transport`); `GET/POST /transport-options` for transport picker; admin-only cancel/delete (`status=cancelled` / `DELETE`) |
 | `gate_passes.py` | `/api/v1/gate-passes` | Gate pass CRUD |
 
 ## Unified Requests
@@ -61,7 +61,7 @@ All routes are registered in `backend/app/main.py` under the `/api/v1/` prefix.
 
 | Router | Prefix | Purpose |
 |---|---|---|
-| `dashboard.py` | `/api/v1/dashboard` | Dashboard stats (inventory counts, low stock, schedules, charts) |
+| `dashboard.py` | `/api/v1/dashboard` | Dashboard stats (inventory counts, low stock, schedules); `GET /sales-graph?granularity=daily|monthly|yearly&inv_type=&item_id=` completed-dispatch sales series + item breakdown + details (values admin-only) |
 | `notifications.py` | `/api/v1/notifications` | Notification CRUD, mark read |
 | `history.py` | `/api/v1/history` | Unified history/audit log browser |
 | `settings.py` | `/api/v1/settings` | Company info (CRUD), DB backup download |

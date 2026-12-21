@@ -10,6 +10,7 @@ import {
 import { canAccessInventory, isAdminOrAbove, getCurrentUser } from "@/lib/user"
 import type { RequestListItem } from "@/lib/requests"
 import { StatCard } from "@/components/dashboard/stat-card"
+import { SalesGraphPanel } from "@/components/dashboard/sales-graph"
 import { PageHeader } from "@/components/layout/page-header"
 import { cn } from "@/lib/utils"
 
@@ -433,6 +434,11 @@ function DashboardPage() {
               </Link>
             ))}
           </div>
+        </section>
+
+        {/* ── Sales graph (overall + per inventory item) ──────────────── */}
+        <section>
+          <SalesGraphPanel showControls title="Sales Graph" defaultGranularity="monthly" />
         </section>
 
         {/* ── Needs action (permission-aware pending counts) ──────────────── */}

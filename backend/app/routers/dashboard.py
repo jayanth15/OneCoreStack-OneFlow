@@ -2,7 +2,7 @@
 
 from typing import Annotated, Any, Optional
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel
 from sqlalchemy import case
 from sqlmodel import Session, func, select
@@ -27,6 +27,7 @@ from app.models.user import User
 from app.models.weeder_item import WeederItem
 from app.models.weeder_category import WeederCategory
 from app.routers.inventory import _user_inventory_types
+from app.services.sales_graph import SalesGraphResponse, VALID_GRANULARITIES, build_sales_graph
 
 router = APIRouter(prefix="/api/v1/dashboard", tags=["dashboard"])
 
@@ -344,6 +345,33 @@ def get_dashboard(
         recent_inventory=recent_inventory,
         recent_production=recent_production,
         low_stock_items=low_stock_items,
+    )
+
+
+@router.get("/sales-graph", response_model=SalesGraphResponse)
+def get_sales_graph(
+    session: Annotated[Session, Depends(get_session)],
+    current_user: Annotated[User, Depends(get_current_user)],
+    granularity: str = "monthly",
+    inv_type: Optional[str] = None,
+    item_id: Optional[int] = None,
+) -> SalesGraphResponse:
+    """Completed-dispatch sales (quantity/value) for all or one inventory item.
+
+    ``inv_type`` narrows to an inventory type; ``item_id`` narrows to a single
+    item (dispatch item ``inv_item_id`` for that type). Results respect the
+    caller's ``inventory_access`` and monetary values are admin-only.
+    """
+    if granularity not in VALID_GRANULARITIES:
+        raise HTTPException(status_code=422, detail="granularity must be daily, monthly, or yearly")
+    allowed_types = _user_inventory_types(current_user)
+    return build_sales_graph(
+        session,
+        granularity=granularity,
+        inv_type=(inv_type or "").strip() or None,
+        item_id=item_id,
+        allowed_types=allowed_types,
+        include_value=is_admin_or_above(current_user),
     )
 
 

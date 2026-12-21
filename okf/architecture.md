@@ -24,7 +24,7 @@ timestamp: 2026-12-18
 Browser ──→ TanStack Start server (node server.mjs, port 3000) ──→ FastAPI (port 8000)
                   │                                                     │
                   ├─ PWA Service Worker + /health                       ├─ SQLite (dev) / PostgreSQL (prod)
-                  ├─ /api/* streaming proxy (size/timeout limits)       └─ Alembic Migrations (head 0022)
+                  ├─ /api/* streaming proxy (size/timeout limits)       └─ Alembic Migrations (head 0023)
                   └─ HTTPS proxy (port 443/4443) for LAN PWA
 ```
 

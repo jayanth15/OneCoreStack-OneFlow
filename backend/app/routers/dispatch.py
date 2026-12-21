@@ -79,6 +79,7 @@ def list_dispatches(
             Dispatch.dispatch_number.ilike(s),  # type: ignore[union-attr]
             Dispatch.vendor_name.ilike(s),  # type: ignore[union-attr]
             Dispatch.supplier_name.ilike(s),  # type: ignore[union-attr]
+            Dispatch.customer_name.ilike(s),  # type: ignore[union-attr]
             Dispatch.product_name.ilike(s),  # type: ignore[union-attr]
             # Linked schedule / customer request / receipt references
             Dispatch.schedule_number.ilike(s),  # type: ignore[union-attr]
@@ -168,6 +169,7 @@ def create_dispatch(
         vendor_name=(body.get("vendor_name") or "").strip() or None,
         supplier_id=body.get("supplier_id"),
         supplier_name=(body.get("supplier_name") or "").strip() or None,
+        customer_name=(body.get("customer_name") or "").strip() or None,
         schedule_id=body.get("schedule_id"),
         schedule_number=(body.get("schedule_number") or "").strip() or None,
         request_id=body.get("request_id"),
@@ -408,7 +410,7 @@ def update_dispatch(
     # product_name/quantity/unit are synced from line items when items change
     # (see below) so manual header edits are not silently discarded.
     for field in ("party_type", "vendor_id", "vendor_name", "supplier_id", "supplier_name",
-                  "schedule_id", "schedule_number",
+                  "customer_name", "schedule_id", "schedule_number",
                   "dispatch_date", "vehicle_number", "driver_name", "bill_no", "transport",
                   "notes"):
         if field in body:
@@ -869,6 +871,7 @@ def _to_dict(d: Dispatch, items: list[DispatchItem] | None = None, session: Sess
         "vendor_name": d.vendor_name,
         "supplier_id": getattr(d, "supplier_id", None),
         "supplier_name": getattr(d, "supplier_name", None),
+        "customer_name": getattr(d, "customer_name", None),
         "schedule_id": d.schedule_id,
         "schedule_number": d.schedule_number,
         "request_id": d.request_id,

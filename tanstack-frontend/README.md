@@ -74,14 +74,16 @@ useQuery({ queryKey: ["/api/v1/requests", init] }) // optional RequestInit as se
 
 ## Testing
 
-`npm test` runs Vitest (`8 files / 34 tests`):
+`npm test` runs Vitest (`10 files / 40 tests`):
 - `src/lib/query-client.test.ts` — URL-key prefix matching/invalidation
 - `src/lib/api.test.ts` — auth refresh single-flight, 401 redirect, error parsing
 - `src/lib/user.test.ts` — permission helpers
 - `src/lib/requests.test.ts` — requests API URL/payload building
 - `src/lib/request-ui.test.ts` — tab normalization and request direction helpers
+- `src/lib/stock-alerts.test.ts` — attachment/weeder display name + code
+- `src/lib/sales-graph.test.ts` — sales graph URL and formatting helpers
 - `src/hooks/use-debounced-search.test.tsx` — debounce/reset/stale-response handling
-- `src/components/dispatch/dispatch-form.test.tsx` — dispatch defaults, admin-only cancel option, transport select/manual add
+- `src/components/dispatch/dispatch-form.test.tsx` — dispatch defaults, admin-only cancel option, transport select/manual add, manual customer name
 - `server.test.mjs` — production server `/health`, proxy (multipart, cookies, binary streaming, 413/502/504, forwarded headers), static files/traversal, SSR fallback
 
 ## Error handling & accessibility

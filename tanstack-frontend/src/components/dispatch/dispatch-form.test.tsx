@@ -1,13 +1,18 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { describe, expect, it, vi } from "vitest"
+import { useState } from "react"
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import { BLANK_FORM, DispatchForm, statusOptions } from "./dispatch-form"
+import type { DispatchFormState } from "./dispatch-form"
+
+afterEach(cleanup)
 
 describe("dispatch form helpers", () => {
-  it("defaults bill_no and transport fields", () => {
+  it("defaults bill_no, transport, and customer_name fields", () => {
     const form = BLANK_FORM()
     expect(form.bill_no).toBe("")
     expect(form.transport).toBe("")
+    expect(form.customer_name).toBe("")
   })
 
   it("only exposes the cancelled transition to admins", () => {
@@ -26,6 +31,7 @@ describe("dispatch form helpers", () => {
       party_type: "vendor",
       vendor_name: null,
       supplier_name: null,
+      customer_name: null,
       schedule_id: null,
       schedule_number: null,
       receipt_id: null,
@@ -81,5 +87,37 @@ describe("dispatch form helpers", () => {
 
     await waitFor(() => expect(onAddTransport).toHaveBeenCalledWith("Blue Dart"))
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ transport: "Blue Dart" }))
+  })
+
+  it("accepts a manually entered customer name", () => {
+    const onChange = vi.fn()
+    function Harness() {
+      const [form, setForm] = useState<DispatchFormState>(BLANK_FORM())
+      return (
+        <DispatchForm
+          form={form}
+          vendors={[]}
+          transportOptions={[]}
+          saving={false}
+          error={null}
+          onChange={(next) => {
+            const resolved = typeof next === "function" ? next(form) : next
+            setForm(resolved)
+            onChange(resolved)
+          }}
+          onSubmit={() => {}}
+          isCreate
+          isAdmin={false}
+        />
+      )
+    }
+    render(<Harness />)
+
+    fireEvent.change(screen.getByLabelText("Customer Name"), {
+      target: { value: "Bright Traders" },
+    })
+    expect(onChange).toHaveBeenLastCalledWith(
+      expect.objectContaining({ customer_name: "Bright Traders" }),
+    )
   })
 })

@@ -193,6 +193,7 @@ function DispatchPage() {
       vendor_id: form.party_type === "vendor" ? (vendor?.id ?? null) : undefined,
       vendor_name: form.party_type === "vendor" ? form.vendor_name || null : undefined,
       supplier_name: form.party_type === "supplier" ? form.supplier_name || null : undefined,
+      customer_name: form.customer_name.trim() || null,
       receipt_id: form.receipt_id,
       product_name: first?.item_name ?? "",
       quantity: parseFloat(first?.quantity ?? "0") || 0,
@@ -240,6 +241,7 @@ function DispatchPage() {
       party_type: partyType,
       vendor_name: d.vendor_name ?? "",
       supplier_name: d.supplier_name ?? "",
+      customer_name: d.customer_name ?? "",
       items: formItems,
       dispatch_date: d.dispatch_date ?? "",
       vehicle_number: d.vehicle_number ?? "",
@@ -320,6 +322,7 @@ function DispatchPage() {
       metadata: [
         { label: "Status", value: d.status.replaceAll("_", " ") },
         { label: partyLabel, value: partyName ?? "—" },
+        { label: "Customer Name", value: d.customer_name ?? "—" },
         { label: "Receipt", value: d.receipt_number ?? "—" },
         { label: "Dispatch date", value: d.dispatch_date ?? "—" },
         { label: "Vehicle", value: d.vehicle_number ?? "—" },
@@ -383,7 +386,7 @@ function DispatchPage() {
 
       {/* Create Dialog */}
       <Dialog open={showCreate} onOpenChange={setShowCreate}>
-        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>New Dispatch</DialogTitle></DialogHeader>
           <DispatchForm form={createForm} vendors={vendors} transportOptions={transportOptions}
             onAddTransport={addTransport} isAdmin={admin} saving={createSaving}
@@ -399,7 +402,7 @@ function DispatchPage() {
 
       {/* Edit Dialog */}
       <Dialog open={!!editTarget} onOpenChange={(o) => { if (!o) setEditTarget(null); }}>
-        <DialogContent className="sm:max-w-lg max-h-[90vh] overflow-y-auto">
+        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle>Edit Dispatch</DialogTitle></DialogHeader>
           <DispatchForm form={editForm} vendors={vendors} transportOptions={transportOptions}
             onAddTransport={addTransport} isAdmin={admin} saving={editSaving}
@@ -549,6 +552,7 @@ function DispatchPage() {
                     <p className="text-sm font-medium mt-0.5">{itemSummary}</p>
                     <div className="flex flex-wrap gap-x-4 gap-y-0 text-xs text-muted-foreground mt-1">
                       {partyName && <span>{partyLabel}: {partyName}</span>}
+                      {d.customer_name && <span>Customer: {d.customer_name}</span>}
                       {d.items && d.items.length === 1 && (
                         <span>Qty: {d.items[0].quantity}{d.items[0].unit ? ` ${d.items[0].unit}` : ""}</span>
                       )}

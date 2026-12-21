@@ -51,9 +51,10 @@ No frontend `.env.local` is needed. `/health` returns `{"status":"ok","app":"One
 
 - **Dev**: SQLite at `backend/app/db/oneflow.db` (gitignored; never committed — use Alembic + `backend/seed.py` for demo data).
 - **Prod**: PostgreSQL via `DATABASE_URL`.
-- **Startup**: `init_db()` then Alembic. Fresh DBs without `alembic_version` run legacy catch-up migrations, stamp `0009`, then upgrade to head. Managed DBs only apply pending revisions, one checkpoint per revision. Current head: **`0022`**.
+- **Startup**: `init_db()` then Alembic. Fresh DBs without `alembic_version` run legacy catch-up migrations, stamp `0009`, then upgrade to head. Managed DBs only apply pending revisions, one checkpoint per revision. Current head: **`0023`**.
 - **Inventory repair**: runs once per database via migration `0021` (`repair_inventory_on_connection`), not on every boot.
 - **Dispatch fields & transport options** (migration `0022`): `dispatch.bill_no`, `dispatch.transport`, and `transport_option` table seeded with defaults + manual additions via API.
+- **Dispatch customer name** (migration `0023`): nullable `dispatch.customer_name` for manual customer details on dispatch create/edit. Existing databases upgrade automatically on backend startup.
 - **Legacy catch-up**: `backend/app/core/legacy_migrations.py` is frozen compatibility code for pre-Alembic databases; new schema changes go in `backend/alembic/versions/`.
 - **Backups**: automated daily at 17:30 to `backend/app/db/backups/YYYY/MM/DD/oneflow.db` (90-day retention), scheduler in `backend/app/core/backup.py`; admin UI also offers download backup.
 

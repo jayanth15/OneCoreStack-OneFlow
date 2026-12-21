@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import { apiFetchJson } from "@/lib/api"
 import { openPrintWindow } from "@/lib/print-report"
+import { auxInventoryDisplayCode, auxInventoryDisplayName } from "@/lib/stock-alerts"
 import {
   AlertTriangle, Printer, Package, Wrench, RefreshCw, Box, Layers, FlaskConical, Paperclip, Scissors, List,
 } from "lucide-react"
@@ -221,8 +222,8 @@ function StockAlertsPage() {
         ...(lowStock.attachments ?? []).map((a): UnifiedRow => ({
           key: `att-${a.item_id}`,
           type: "attachment",
-          name: a.sn_no || a.description || `Item #${a.item_id}`,
-          code: a.sn_no,
+          name: auxInventoryDisplayName(a.sn_no, a.description, a.item_id),
+          code: auxInventoryDisplayCode(a.sn_no, a.description),
           category: "Attachments",
           qty: a.qty,
           reorder_level: a.reorder_level,
@@ -231,8 +232,8 @@ function StockAlertsPage() {
         ...(lowStock.weeders ?? []).map((w): UnifiedRow => ({
           key: `weed-${w.item_id}`,
           type: "weeder",
-          name: w.sn_no || w.description || `Item #${w.item_id}`,
-          code: w.sn_no,
+          name: auxInventoryDisplayName(w.sn_no, w.description, w.item_id),
+          code: auxInventoryDisplayCode(w.sn_no, w.description),
           category: "Weeders",
           qty: w.qty,
           reorder_level: w.reorder_level,

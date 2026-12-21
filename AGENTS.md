@@ -15,7 +15,7 @@ Rules:
 ## Project layout & commands
 
 - **Frontend (canonical)**: `tanstack-frontend/` — TanStack Start + Router + Query, React 19, Vite 8, Node 22. The old Next.js `frontend/` app was retired and removed from the tree (history only; see `docs/legacy-next-frontend.md`). Do not add code to `frontend/`.
-- **Backend**: `backend/` — FastAPI + SQLModel + Alembic. Run tests with `cd backend && ./venv-linux/bin/python -m pytest -q` (130 tests). Schema head is `0022` (`backend/alembic/versions/0022_dispatch_bill_transport.py`); if you add a migration, update the hardcoded head in `backend/tests/test_startup_migrations.py` and `backend/tests/test_legacy_schema_request_repair_migration.py`.
+- **Backend**: `backend/` — FastAPI + SQLModel + Alembic. Run tests with `cd backend && ./venv-linux/bin/python -m pytest -q` (134 tests). Schema head is `0023` (`backend/alembic/versions/0023_dispatch_customer_name.py`); if you add a migration, update the hardcoded head in `backend/tests/test_startup_migrations.py` and `backend/tests/test_legacy_schema_request_repair_migration.py`.
 - **Frontend checks**: `cd tanstack-frontend && npm run lint && npm run typecheck && npm test && npm run build`. CI (`.github/workflows/ci.yml`) runs these plus backend tests and fresh-DB migrations.
 - **Production frontend server**: `tanstack-frontend/server.mjs` (`/health`, `/api` proxy with `MAX_REQUEST_BYTES`/`PROXY_TIMEOUT_MS`, static, SSR). Integration tests in `tanstack-frontend/server.test.mjs`.
 - **Docs**: `okf/` (system docs), `SETUP.md` (deployment), `tanstack-frontend/README.md` (frontend conventions), `PLAN.md` (current status/follow-ups). `backend/oneflow.db` and binary `.db` files are not tracked — use Alembic + `backend/seed.py`.

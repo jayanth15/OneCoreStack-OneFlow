@@ -185,8 +185,8 @@
     "semantic_hash": "329128190e79a78e33b36a520dbe9357"
   },
   "backend/app/models/dispatch.py": {
-    "mtime": 1797604855.3094144,
-    "ast_hash": "9ddc48e3efcf763313d5601896afa53f",
+    "mtime": 1797846058.3786845,
+    "ast_hash": "2af0b4efd08293386def30cd1226783e",
     "semantic_hash": ""
   },
   "backend/app/models/dispatch_history.py": {
@@ -450,8 +450,8 @@
     "semantic_hash": "c43ce3c4adc5a6f41727b5a3b57c11a1"
   },
   "backend/app/routers/dashboard.py": {
-    "mtime": 1789664007.9244914,
-    "ast_hash": "a6f9575e40a662b2503913a2cec5d12f",
+    "mtime": 1797846093.4353454,
+    "ast_hash": "95437a6eb84cb1be6847c1122524a12c",
     "semantic_hash": ""
   },
   "backend/app/routers/departments.py": {
@@ -460,8 +460,8 @@
     "semantic_hash": "d7f33f3d6301dd362bf3b1002ca7adf9"
   },
   "backend/app/routers/dispatch.py": {
-    "mtime": 1797605224.7849796,
-    "ast_hash": "b2163cda55d7bdf012496ea120a3194a",
+    "mtime": 1797846063.489562,
+    "ast_hash": "3d0371ec9ae7d54827377c1ac5169e32",
     "semantic_hash": ""
   },
   "backend/app/routers/gate_passes.py": {
@@ -665,8 +665,8 @@
     "semantic_hash": "09a2667551c5964ab1c3fb6dfad063f4"
   },
   "AGENTS.md": {
-    "mtime": 1797606426.3980525,
-    "ast_hash": "32207cf5e9fee83773c4e016284320b6",
+    "mtime": 1797846452.2032676,
+    "ast_hash": "3bd581c0e3e7f992b547fcc831472684",
     "semantic_hash": ""
   },
   "SETUP.md": {
@@ -755,8 +755,8 @@
     "semantic_hash": "483aec4714b91b57554b39b593a87d3a"
   },
   "okf/architecture.md": {
-    "mtime": 1797605064.6148558,
-    "ast_hash": "ccf250b2f7a22baf3fc63df4752481fb",
+    "mtime": 1797846452.203782,
+    "ast_hash": "b4533240d63ebf26da40c0f7bbe14632",
     "semantic_hash": ""
   },
   "okf/auth/auth-system.md": {
@@ -770,8 +770,8 @@
     "semantic_hash": "f34dce6b69e986112e6a67991681aeb2"
   },
   "okf/endpoints/api-endpoints.md": {
-    "mtime": 1797605210.8158627,
-    "ast_hash": "a214d63dac8e7593fa68b0fd053f4663",
+    "mtime": 1797846452.2041764,
+    "ast_hash": "842472864ffebb396a3e8355fbca4c62",
     "semantic_hash": ""
   },
   "okf/endpoints/index.md": {
@@ -805,8 +805,8 @@
     "semantic_hash": "8c33cc70881c53dcdad04b74ae9bcbcf"
   },
   "okf/log.md": {
-    "mtime": 1797605210.8159535,
-    "ast_hash": "93bc94ae594c4ae27c18f850710eaf21",
+    "mtime": 1797846452.2042143,
+    "ast_hash": "8765627331c75ce956c7f80d8595664e",
     "semantic_hash": ""
   },
   "okf/logistics/index.md": {
@@ -820,8 +820,8 @@
     "semantic_hash": ""
   },
   "okf/operations/deployment.md": {
-    "mtime": 1797605210.7820642,
-    "ast_hash": "fa5ba0c61ba2808154f9de5fd0c20b0a",
+    "mtime": 1797846452.2041202,
+    "ast_hash": "07b7f15507002bcfbffebb7f618dd4bd",
     "semantic_hash": ""
   },
   "okf/operations/index.md": {
@@ -1015,8 +1015,8 @@
     "semantic_hash": "7a1dd5ef223992ebbba5081254e6f530"
   },
   "backend/tests/test_startup_migrations.py": {
-    "mtime": 1797604874.4020445,
-    "ast_hash": "d0c7373beb6c44f600e318ae48ae4e66",
+    "mtime": 1797846105.2621663,
+    "ast_hash": "d0b48d9362801723d74f1247c9258e16",
     "semantic_hash": ""
   },
   "backend/alembic/versions/0015_clear_inactive_inventory_stock.py": {
@@ -1060,8 +1060,8 @@
     "semantic_hash": "198615bb5a97590eaaed7324e522604e"
   },
   "backend/tests/test_legacy_schema_request_repair_migration.py": {
-    "mtime": 1797604874.402302,
-    "ast_hash": "89b562735bd4c4f7843fbeb98b8c21e8",
+    "mtime": 1797846105.2622957,
+    "ast_hash": "535ccebc4629c3652a6ac30ad806fc9d",
     "semantic_hash": ""
   },
   "tanstack-frontend/.cta.json": {
@@ -1230,8 +1230,8 @@
     "semantic_hash": ""
   },
   "tanstack-frontend/src/routes/_auth.dashboard.index.tsx": {
-    "mtime": 1797601582.7381136,
-    "ast_hash": "a8628c4e847ecd623672853fd95010a5",
+    "mtime": 1797846249.096094,
+    "ast_hash": "212f657847ec54f26910030f0d505bfb",
     "semantic_hash": ""
   },
   "tanstack-frontend/src/routes/_auth.dashboard.inventory.finished-goods.tsx": {
@@ -1290,8 +1290,8 @@
     "semantic_hash": ""
   },
   "tanstack-frontend/README.md": {
-    "mtime": 1797605210.816027,
-    "ast_hash": "77a053c5c963d74232cc8142b7310b3f",
+    "mtime": 1797846457.0761454,
+    "ast_hash": "90fc37a66f9338539f7aebbf3dd0c6ed",
     "semantic_hash": ""
   },
   "tanstack-frontend/public/robots.txt": {
@@ -1390,9 +1390,9 @@
     "semantic_hash": "550c8e6fff3cdd8d07a2cbd221298059"
   },
   "tanstack-frontend/src/routes/_auth.dashboard.inventory.stock-alerts.tsx": {
-    "mtime": 1786557173.930268,
-    "ast_hash": "430ed4ee2ed3fd0bb9d7da26a9eab766",
-    "semantic_hash": "430ed4ee2ed3fd0bb9d7da26a9eab766"
+    "mtime": 1797846165.4400618,
+    "ast_hash": "7f1a1f972dd853c76a2460d35aada0c1",
+    "semantic_hash": ""
   },
   "tanstack-frontend/src/components/requests/customer-dispatch-block.tsx": {
     "mtime": 1786542937.5227716,
@@ -1460,8 +1460,8 @@
     "semantic_hash": ""
   },
   "tanstack-frontend/src/routes/_auth.dashboard.dispatch.tsx": {
-    "mtime": 1797605064.611164,
-    "ast_hash": "8df120a85222f4834e56ebbce03c4085",
+    "mtime": 1797846179.3438466,
+    "ast_hash": "389a8029377e2dffb6f98ed79ae29e1c",
     "semantic_hash": ""
   },
   "tanstack-frontend/src/routes/_auth.dashboard.gate-passes.tsx": {
@@ -1705,8 +1705,8 @@
     "semantic_hash": ""
   },
   "tanstack-frontend/src/routes/_auth.dashboard.inventory.$id.index.tsx": {
-    "mtime": 1797601582.7174325,
-    "ast_hash": "fcf5899d049fb5575fdd71e78b92d817",
+    "mtime": 1797846249.0991147,
+    "ast_hash": "b0eba3e26bd66db221f4cc5a6ffd1462",
     "semantic_hash": ""
   },
   "tanstack-frontend/src/routes/_auth.dashboard.inventory.spares.$id.index.tsx": {
@@ -1885,8 +1885,8 @@
     "semantic_hash": ""
   },
   "tanstack-frontend/src/components/dispatch/dispatch-form.tsx": {
-    "mtime": 1797604958.8760822,
-    "ast_hash": "c5d0ca81919d1b1b42627c46770dcda1",
+    "mtime": 1797846185.9113445,
+    "ast_hash": "b02eb34868a7fc8cd355772515dcdc16",
     "semantic_hash": ""
   },
   "tanstack-frontend/src/components/gate-passes/gate-pass-form.tsx": {
@@ -1970,8 +1970,8 @@
     "semantic_hash": ""
   },
   "tanstack-frontend/src/components/dispatch/dispatch-form.test.tsx": {
-    "mtime": 1797605274.9480393,
-    "ast_hash": "3099ce19f8a4dfaffc363e4d6831a1a2",
+    "mtime": 1797846400.7826319,
+    "ast_hash": "2b326e6dced53b4329b99f7f092505d0",
     "semantic_hash": ""
   },
   "IMG-20261202-WA0004.jpg": {
@@ -1987,6 +1987,61 @@
   "backend/tests/test_backup_cleanup.py": {
     "mtime": 1797606391.590276,
     "ast_hash": "f8c58fcff6dcd71ebeba3cf3aaf05062",
+    "semantic_hash": ""
+  },
+  "backend/alembic/versions/0023_dispatch_customer_name.py": {
+    "mtime": 1797846058.3756845,
+    "ast_hash": "1e1162e2e02ffa47f2e51dc9c55a69da",
+    "semantic_hash": ""
+  },
+  "backend/app/services/sales_graph.py": {
+    "mtime": 1797846086.8813248,
+    "ast_hash": "544ece5452afc5cb5bb39d119845d8f7",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_dashboard_sales_graph.py": {
+    "mtime": 1797846117.3144343,
+    "ast_hash": "2ed9e1b3e0295f669cb20c1a7d5e8eb9",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_dispatch_customer_name.py": {
+    "mtime": 1797846117.2830014,
+    "ast_hash": "ed44f91dbd509a612d0339be270808ce",
+    "semantic_hash": ""
+  },
+  "tanstack-frontend/src/components/dashboard/sales-graph.tsx": {
+    "mtime": 1797846317.0983093,
+    "ast_hash": "e58c78371aebf459ee26c205457b073b",
+    "semantic_hash": ""
+  },
+  "tanstack-frontend/src/lib/sales-graph.test.ts": {
+    "mtime": 1797846211.1709723,
+    "ast_hash": "faab0bd0eb37b313848676f7d11bb7ad",
+    "semantic_hash": ""
+  },
+  "tanstack-frontend/src/lib/sales-graph.ts": {
+    "mtime": 1797846211.1919737,
+    "ast_hash": "7a54309ba2bbc1480c885c2ae0b7b995",
+    "semantic_hash": ""
+  },
+  "tanstack-frontend/src/lib/stock-alerts.test.ts": {
+    "mtime": 1797846165.4084485,
+    "ast_hash": "d369473522dda8791aceea53c5a8231d",
+    "semantic_hash": ""
+  },
+  "tanstack-frontend/src/lib/stock-alerts.ts": {
+    "mtime": 1797846165.4054487,
+    "ast_hash": "b17f13c37e849a345ac70d2daa0a09f7",
+    "semantic_hash": ""
+  },
+  "IMG-20261221-WA0012.jpg": {
+    "mtime": 1797845666.6174786,
+    "ast_hash": "f4b23a348a94d6457449b7e415d34ae8",
+    "semantic_hash": ""
+  },
+  "IMG-20261221-WA0013.jpg": {
+    "mtime": 1797845667.878462,
+    "ast_hash": "c5262edb4b7a504197f8d987ae3c5df3",
     "semantic_hash": ""
   }
 }

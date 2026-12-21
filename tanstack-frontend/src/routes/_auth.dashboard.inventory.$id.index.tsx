@@ -3,6 +3,7 @@ import { notifyError } from "@/lib/toast"
 import { Link, createFileRoute } from "@tanstack/react-router"
 import { useQuery } from "@tanstack/react-query"
 import { PageHeader } from "@/components/layout/page-header"
+import { SalesGraphPanel } from "@/components/dashboard/sales-graph"
 
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -343,6 +344,15 @@ function InventoryDetailPage() {
                 </div>
               )}
             </div>
+
+            <SalesGraphPanel
+              invType={item.item_type}
+              itemId={item.id}
+              itemName={item.name}
+              title={`${item.name} — Sales Graph`}
+              description="Completed dispatches (dispatched / delivered) for this inventory item."
+              defaultGranularity="monthly"
+            />
 
             <Separator />
 
